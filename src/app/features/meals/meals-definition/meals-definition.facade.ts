@@ -9,13 +9,17 @@ import { MealStateService } from '../state/meal.service';
 @Injectable({ providedIn: 'root' })
 export class MealDefinitionFacade {
   private hasInitializedCategories = false;
+  private readonly shouldInitializeCategories = signal(false);
 
   constructor() {
     effect(() => {
+      if (!this.shouldInitializeCategories()) return;
+
       const categories = this.filteredCategories();
       if (this.hasInitializedCategories || categories.length === 0) return;
 
       this.hasInitializedCategories = true;
+      this.shouldInitializeCategories.set(false);
       this.selectedCategories.set(categories);
     });
   }
@@ -77,14 +81,20 @@ export class MealDefinitionFacade {
   }
 
   public proceed() {
-    const test1 = this.defService.state().mealCategoriesSelected;
-    console.log('BEFORE mealCategoriesSelected: ', test1);
-
     this.defService.saveMealCategories(this.selectedCategories());
     this.mealService.updateProperty('currentNavStep', 2);
+  }
 
-    const test2 = this.defService.state().mealCategoriesSelected;
-    console.log('AFTER mealCategoriesSelected: ', test2);
+  public initializeForNewPlan() {
+    if (!this.hasInitializedCategories) {
+      this.shouldInitializeCategories.set(true);
+    }
+  }
+
+  public resetForNewPlan() {
+    this.hasInitializedCategories = false;
+    this.shouldInitializeCategories.set(false);
+    this.selectedCategories.set([]);
   }
 
   /* ════════════════════════════════

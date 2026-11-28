@@ -1,3 +1,11 @@
+.stepper-header {
+  @apply flex items-center justify-between gap-2 px-4 pt-2 sm:px-8 lg:px-16;
+}
+
+.stepper-title {
+  @apply font-roboto text-base font-semibold text-neutral-900 dark:text-white;
+}
+
 .stepper {
   @apply font-inter grid grid-cols-[repeat(3,minmax(0,1fr))_auto] text-neutral-600 dark:text-neutral-400 dark:border-b dark:border-b-neutral-800 px-4 sm:px-8 lg:px-16 py-1 w-full;
 }

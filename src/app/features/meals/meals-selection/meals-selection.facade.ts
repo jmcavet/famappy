@@ -107,6 +107,13 @@ export class MealSelectionFacade {
     this.selectedRecipes.set([]);
   }
 
+  public resetForNewPlan() {
+    this.selectedRecipes.set([]);
+    this.showIngredientCategories.set(false);
+    this.selectedMethod.set(RecipeMethod.Random);
+    this.methodControl.setValue(RecipeMethod.Random, { emitEvent: false });
+  }
+
   public addRecipesToCart() {
     const recipes = this.selectedRecipes();
     this.cartService.addRecipesToCart(recipes);

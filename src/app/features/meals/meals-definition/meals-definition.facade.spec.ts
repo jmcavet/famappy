@@ -46,6 +46,7 @@ describe('MealDefinitionFacade', () => {
       { mealCategoryId: 'category-1' },
       { mealCategoryId: 'category-2' },
     ]);
+    facade.initializeForNewPlan();
     TestBed.flushEffects();
 
     expect(facade.allCategoriesSelected()).toBeTrue();
@@ -72,5 +73,25 @@ describe('MealDefinitionFacade', () => {
     expect(facade.allCategoriesSelected()).toBeFalse();
     expect(facade.someCategoriesSelected()).toBeFalse();
     expect(facade.selectedCategories()).toEqual([]);
+  });
+
+  it('selects all categories again when a new plan is initialized', () => {
+    mealCategories.set(categories);
+    recipes.set([
+      { mealCategoryId: 'category-1' },
+      { mealCategoryId: 'category-2' },
+    ]);
+
+    facade.initializeForNewPlan();
+    TestBed.flushEffects();
+    facade.resetForNewPlan();
+
+    expect(facade.selectedCategories()).toEqual([]);
+
+    facade.initializeForNewPlan();
+    TestBed.flushEffects();
+
+    expect(facade.allCategoriesSelected()).toBeTrue();
+    expect(facade.selectedCategories()).toEqual(categories);
   });
 });
