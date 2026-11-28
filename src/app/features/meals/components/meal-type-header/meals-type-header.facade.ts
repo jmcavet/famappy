@@ -180,5 +180,6 @@ export class MealTypeHeaderFacade {
 
   changeServings(value: number) {
     this.uiServings.set(value);
+    this.cartService.updateMealServings(this.mealType, value);
   }
 }

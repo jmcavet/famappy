@@ -5,9 +5,13 @@ import { MealRecipeItemFacade } from './meal-recipe-item.facade';
 describe('MealRecipeItemComponent', () => {
   let fixture: ComponentFixture<MealRecipeItemComponent>;
   let viewRecipe: jasmine.Spy;
+  let removeMealFromSummary: jasmine.Spy;
+  let removeRecipeFromCart: jasmine.Spy;
 
   beforeEach(async () => {
     viewRecipe = jasmine.createSpy('viewRecipe');
+    removeMealFromSummary = jasmine.createSpy('removeMealFromSummary');
+    removeRecipeFromCart = jasmine.createSpy('removeRecipeFromCart');
 
     await TestBed.configureTestingModule({
       imports: [MealRecipeItemComponent],
@@ -24,6 +28,8 @@ describe('MealRecipeItemComponent', () => {
                 thumbnailUrl: () => '',
                 mealCategoryName: () => 'Dinner',
                 viewRecipe,
+                removeMealFromSummary,
+                removeRecipeFromCart,
               },
             },
           ],
@@ -35,6 +41,7 @@ describe('MealRecipeItemComponent', () => {
     fixture.componentRef.setInput('recipe', {});
     fixture.componentRef.setInput('canDeleteMeal', false);
     fixture.componentRef.setInput('canViewRecipe', false);
+    fixture.componentRef.setInput('removeFromCart', false);
     fixture.detectChanges();
   });
 
@@ -60,5 +67,19 @@ describe('MealRecipeItemComponent', () => {
     recipeSurface.click();
 
     expect(viewRecipe).toHaveBeenCalled();
+  });
+
+  it('removes cart recipes without triggering the parent click', () => {
+    fixture.componentRef.setInput('removeFromCart', true);
+    fixture.detectChanges();
+
+    const parentClick = jasmine.createSpy('parentClick');
+    const host = fixture.nativeElement as HTMLElement;
+    host.addEventListener('click', parentClick);
+    host.querySelector<HTMLButtonElement>('app-button button')!.click();
+
+    expect(removeRecipeFromCart).toHaveBeenCalled();
+    expect(removeMealFromSummary).not.toHaveBeenCalled();
+    expect(parentClick).not.toHaveBeenCalled();
   });
 });

@@ -36,6 +36,16 @@ export class MealCartStateService {
     this.updateProperty('cart', updatedRecipes);
   }
 
+  removeRecipeFromCart(recipeId: string) {
+    this.state.update((state) => ({
+      ...state,
+      cart: state.cart.filter((recipe) => recipe.id !== recipeId),
+      selectedRecipes: state.selectedRecipes.filter(
+        (recipe) => recipe.id !== recipeId,
+      ),
+    }));
+  }
+
   resetSelectedRecipes() {
     this.updateProperty('selectedRecipes', []);
   }
@@ -97,19 +107,47 @@ export class MealCartStateService {
   }
 
   getMealServings(mealType: MealType): number | undefined {
-    return this.state().finalCart.find(
-      (m) =>
-        m.weekDay.dayName === this.state().selectedDay.dayName &&
-        m.mealType === mealType,
+    const { finalCart, selectedDay } = this.state();
+
+    return finalCart.find(
+      (meal) =>
+        meal.mealType === mealType &&
+        this.isSameDay(meal.weekDay, selectedDay),
     )?.servings;
   }
 
   getCookId(mealType: MealType) {
-    return this.state().finalCart.find(
-      (m) =>
-        m.weekDay.dayName === this.state().selectedDay.dayName &&
-        m.mealType === mealType,
+    const { finalCart, selectedDay } = this.state();
+
+    return finalCart.find(
+      (meal) =>
+        meal.mealType === mealType &&
+        this.isSameDay(meal.weekDay, selectedDay),
     )?.cookId;
+  }
+
+  updateMealServings(mealType: MealType, servings: number) {
+    this.state.update((state) => ({
+      ...state,
+      finalCart: state.finalCart.map((meal) =>
+        meal.mealType === mealType &&
+        this.isSameDay(meal.weekDay, state.selectedDay)
+          ? { ...meal, servings }
+          : meal,
+      ),
+    }));
+  }
+
+  private isSameDay(
+    first: Meal['weekDay'],
+    second: Meal['weekDay'],
+  ): boolean {
+    return (
+      first.dayName === second.dayName &&
+      first.dayOfMonth === second.dayOfMonth &&
+      first.monthName === second.monthName &&
+      first.year === second.year
+    );
   }
 
   removeRecipeFromWeekDay(recipe: RecipeWithId) {

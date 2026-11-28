@@ -121,6 +121,10 @@ export class MealRecipeItemFacade {
     this.removeRecipeFromWeekDay(recipeSelected);
   }
 
+  public removeRecipeFromCart() {
+    this.cartState.removeRecipeFromCart(this._ctx.recipe().recipe.id);
+  }
+
   /** Private methods */
   private addRecipesToCart(recipes: RecipeWithId[]) {
     this.cartState.addRecipesToCart(recipes);
