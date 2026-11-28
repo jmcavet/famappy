@@ -22,9 +22,15 @@ service cloud.firestore {
                     && isOwnerNew()
                     && isAllowedCollection(collection);
 
-      allow read, update, delete: if isAuthenticated()
+      allow read, update: if isAuthenticated()
                                   && isOwnerExisting()
                                   && isAllowedCollection(collection);
+
+      // Repeated deletes are harmless once a document is already gone.
+      allow delete: if isAuthenticated()
+                    && isAllowedCollection(collection)
+                    && (!exists(/databases/$(database)/documents/$(collection)/$(docId))
+                        || isOwnerExisting());
     }
     
     // Special case: users collection, which do not hold the userId property

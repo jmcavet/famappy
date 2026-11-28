@@ -180,6 +180,8 @@ export class MealFacade {
         this.mealsBeingDeleted.add(meal.id);
         try {
           await this.deleteMealFromStore(meal.id);
+        } catch (error) {
+          console.error(`Failed to clean up old meal ${meal.id}:`, error);
         } finally {
           this.mealsBeingDeleted.delete(meal.id);
         }

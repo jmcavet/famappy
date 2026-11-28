@@ -149,4 +149,21 @@ describe('MealFacade', () => {
       'old-meal',
     );
   });
+
+  it('should log failures when cleaning up old meals', async () => {
+    const pastYear = new Date().getFullYear() - 1;
+    const error = new Error('Delete failed');
+    const meals = [createMeal('old-meal', pastYear, 'January', 'tuesday', 1)];
+    mealBackendService.deleteMealFromStore.and.returnValue(
+      Promise.reject(error),
+    );
+    spyOn(console, 'error');
+
+    await facade.cleanOldMeals(meals);
+
+    expect(console.error).toHaveBeenCalledWith(
+      'Failed to clean up old meal old-meal:',
+      error,
+    );
+  });
 });

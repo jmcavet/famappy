@@ -122,6 +122,7 @@ export class MealBackendService {
       );
     } catch (error) {
       console.error('Error deleting meal: ', error);
+      throw error;
     } finally {
       this._deleting.set(false);
     }
