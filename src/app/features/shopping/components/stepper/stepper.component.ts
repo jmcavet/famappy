@@ -1,16 +1,20 @@
 import { Component, computed, inject, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { ShoppingStateService } from '../../state/shopping.service';
+import { ButtonComponent } from '../../../../shared/ui/button/button.component';
+import { StepperFacade } from './stepper.facade';
 
 @Component({
   selector: 'app-shopping-stepper',
-  imports: [],
+  imports: [ButtonComponent],
+  providers: [StepperFacade],
   templateUrl: './stepper.component.html',
   styleUrl: './stepper.component.css',
 })
 export class StepperComponent {
   private shoppingService = inject(ShoppingStateService);
   private router = inject(Router);
+  private stepperFacade = inject(StepperFacade);
 
   @Input() navStep: number = 0;
 
@@ -25,6 +29,10 @@ export class StepperComponent {
   selectStep(iter: number) {
     this.shoppingService.updateProperty('currentNavStep', iter);
     this.router.navigate([this.urls[iter - 1]]);
+  }
+
+  exitToMeals() {
+    this.stepperFacade.exitToMeals();
   }
 
   currentNavStep = computed(() => this.shoppingService.state().currentNavStep);

@@ -18,7 +18,7 @@
             >Select all</app-button
           >
 
-          <app-grid col1="max" col2="1" col3="1" gapX="xl" gapY="lg">
+          <app-grid col1="max" col2="1" col3="1" gapX="sm" gapY="xl">
             @for (day of weekDays; track $index; let i = $index) {
               <span
                 [ngClass]="[
@@ -30,14 +30,18 @@
                 >{{ day.dayName | capitalize }}</span
               >
               <app-chip
+                class="min-w-0"
                 [fullWidth]="true"
+                size="sm"
                 [selected]="isSelected(day.dayName, 'lunch')"
                 [disabled]="!mealPlannedForDay(day.dayName, 'lunch')"
                 (toggle)="toggleSelection(day.dayName, 'lunch')"
                 >Lunch</app-chip
               >
               <app-chip
+                class="min-w-0"
                 [fullWidth]="true"
+                size="sm"
                 [selected]="isSelected(day.dayName, 'dinner')"
                 [disabled]="!mealPlannedForDay(day.dayName, 'dinner')"
                 (toggle)="toggleSelection(day.dayName, 'dinner')"
@@ -53,12 +57,13 @@
   <app-section [surface]="0">
     <div class="w-full">
       <app-inline>
-        <app-button variant="outline" [fullWidth]="true" routerLink="/meals">
-          Cancel
-        </app-button>
         <app-button
           [fullWidth]="true"
-          routerLink="/shopping/ingredients-selection"
+          [routerLink]="
+            selectedMeals().length > 0
+              ? '/shopping/ingredients-selection'
+              : null
+          "
           [disabled]="selectedMeals().length === 0"
           (clicked)="validateMeals()"
         >
