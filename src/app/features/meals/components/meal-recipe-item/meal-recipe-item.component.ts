@@ -59,4 +59,10 @@ export class MealRecipeItemComponent {
   viewRecipe() {
     this.facade.viewRecipe();
   }
+
+  onRecipeClick() {
+    if (this.canViewRecipe()) {
+      this.viewRecipe();
+    }
+  }
 }

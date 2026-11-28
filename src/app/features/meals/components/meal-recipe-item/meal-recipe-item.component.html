@@ -1,7 +1,8 @@
 <div class="flex items-center gap-4">
   <a
-    (click)="viewRecipe()"
-    class="min-w-0 flex flex-1 items-center gap-2 cursor-pointer"
+    (click)="onRecipeClick()"
+    class="min-w-0 flex flex-1 items-center gap-2"
+    [class.cursor-pointer]="canViewRecipe()"
   >
     <i class="fa-solid fa-utensils shrink-0"></i>
 
