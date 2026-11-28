@@ -269,7 +269,6 @@ export class MealSelectionFacade {
     const plannedMealsCount = this.plannedMealsCount();
     const recipes = this.recipesFiltered();
 
-    console.log('MY RECIPES: ', recipes);
     const mealRatio = this.mealRatio();
     const selectedMealCategoryId = this.mealCategoryIdSelected();
 
@@ -313,7 +312,6 @@ export class MealSelectionFacade {
       );
     });
 
-    console.log('arrayBeforeMethod: ', arrayBeforeMethod);
     let finalArray = arrayBeforeMethod;
     if (this.selectedMethod() === RecipeMethod.Random) {
       const shuffled = [...arrayBeforeMethod].sort(() => Math.random() - 0.5);
