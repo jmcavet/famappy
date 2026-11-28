@@ -3,10 +3,13 @@ import { MealStateService } from '../../../state/meal.service';
 import { Router } from '@angular/router';
 import { MealFilterStateService } from '../../../state/mealFilter.service';
 import { MealCartStateService } from '../../../state/mealCart.service';
+import { ButtonComponent } from '../../../../../shared/ui/button/button.component';
+import { StepperFacade } from './stepper.facade';
 
 @Component({
   selector: 'app-stepper',
-  imports: [],
+  imports: [ButtonComponent],
+  providers: [StepperFacade],
   templateUrl: './stepper.component.html',
   styleUrl: './stepper.component.css',
 })
@@ -15,6 +18,7 @@ export class StepperComponent {
   private filterService = inject(MealFilterStateService);
   private cartService = inject(MealCartStateService);
   private router = inject(Router);
+  private stepperFacade = inject(StepperFacade);
 
   @Input() navStep: number = 0;
 
@@ -30,6 +34,10 @@ export class StepperComponent {
   selectStep(iter: number) {
     this.mealService.updateProperty('currentNavStep', iter);
     this.router.navigate([this.urls[iter - 1]]);
+  }
+
+  exitToMeals() {
+    this.stepperFacade.exitToMeals();
   }
 
   currentNavStep = computed(() => this.mealService.state().currentNavStep);

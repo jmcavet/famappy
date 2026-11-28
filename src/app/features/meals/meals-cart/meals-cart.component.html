@@ -9,8 +9,8 @@
     <app-stack variant="page">
       @if (cart().length > 0) {
         @for (mealCategory of mealCategoriesSelected(); track $index) {
-          <app-section inset="lg">
-            @if (cartMealCategoryIds().includes(mealCategory.id)) {
+          @if (cartMealCategoryIds().includes(mealCategory.id)) {
+            <app-section inset="lg">
               <app-stack variant="section">
                 <app-row justify="center">
                   <h2 class="font-roboto text-title">
@@ -30,14 +30,15 @@
                           [recipe]="meal"
                           [canViewRecipe]="false"
                           [canDeleteMeal]="false"
+                          [removeFromCart]="true"
                         />
                       </div>
                     }
                   }
                 </app-stack>
               </app-stack>
-            }
-          </app-section>
+            </app-section>
+          }
         }
       }
 

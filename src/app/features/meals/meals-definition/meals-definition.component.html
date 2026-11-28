@@ -62,7 +62,7 @@
       [fullWidth]="true"
       [disabled]="proceedButtonIsDisabled()"
       (clicked)="proceed()"
-      routerLink="/meals/filter"
+      [routerLink]="proceedButtonIsDisabled() ? null : '/meals/filter'"
     >
       Proceed
     </app-button>

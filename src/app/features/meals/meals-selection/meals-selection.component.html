@@ -142,7 +142,7 @@
     <app-button
       [fullWidth]="true"
       [disabled]="cartItems().length === 0"
-      routerLink="/meals/cart"
+      [routerLink]="cartItems().length > 0 ? '/meals/cart' : null"
       >{{ btnValidateCartText() }}</app-button
     >
   </app-section>

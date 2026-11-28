@@ -291,10 +291,7 @@ export class FirestoreService {
       if (onDataLoaded) onDataLoaded();
     } catch (e) {
       console.error('Error removing document: ', e);
-      // Optionally, rethrow the error to be handled by the caller
-      throw new Error(
-        `Failed to delete document from collection ${collectionName}`,
-      );
+      throw e;
     }
   }
 

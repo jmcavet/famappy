@@ -25,6 +25,7 @@ export class MealRecipeItemComponent {
   recipe = input.required<any>();
   canDeleteMeal = input.required<boolean>();
   canViewRecipe = input.required<boolean>();
+  removeFromCart = input<boolean>(false);
   showImage = input<boolean>(true);
   servings = input<number>(1);
 
@@ -49,8 +50,12 @@ export class MealRecipeItemComponent {
   }
 
   onRemoveMeal(event: MouseEvent) {
+    event.stopPropagation();
+
     if (this.canDeleteMeal()) {
       this.facade.openDeleteModal(event);
+    } else if (this.removeFromCart()) {
+      this.facade.removeRecipeFromCart();
     } else {
       this.facade.removeMealFromSummary();
     }
@@ -58,5 +63,11 @@ export class MealRecipeItemComponent {
 
   viewRecipe() {
     this.facade.viewRecipe();
+  }
+
+  onRecipeClick() {
+    if (this.canViewRecipe()) {
+      this.viewRecipe();
+    }
   }
 }

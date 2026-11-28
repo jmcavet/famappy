@@ -60,6 +60,10 @@ export class MealsDefinitionComponent {
     this.mealDefinitionFacade.initializeMealNbControl(this.mealNbSelected);
   }
 
+  ngOnInit() {
+    this.mealDefinitionFacade.initializeForNewPlan();
+  }
+
   /*
   ----------------------------
   METHODS

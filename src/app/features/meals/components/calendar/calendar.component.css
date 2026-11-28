@@ -1,5 +1,5 @@
 .day-container {
-  @apply flex flex-1 min-w-0 flex-col items-center justify-stretch gap-1 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-700 cursor-pointer;
+  @apply flex flex-col items-center justify-stretch gap-1 rounded-lg px-0 py-1 hover:bg-neutral-200 dark:hover:bg-neutral-700 cursor-pointer sm:px-2;
 }
 
 .day-container.active {
@@ -23,7 +23,7 @@
 }
 
 .cook {
-  @apply text-xs bg-neutral-500 text-neutral-50 dark:text-neutral-800 rounded-full w-4 text-center;
+  @apply flex h-2.5 w-2.5 items-center justify-center rounded-full bg-neutral-500 text-[8px] leading-none text-neutral-50 dark:text-neutral-800 sm:h-4 sm:w-4 sm:text-xs;
 }
 
 .cook.firstCook {
