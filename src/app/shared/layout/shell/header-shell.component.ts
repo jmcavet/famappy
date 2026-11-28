@@ -11,6 +11,7 @@ import { Component, computed } from '@angular/core';
     `
       :host {
         display: block;
+        min-width: 0;
       }
     `,
   ],

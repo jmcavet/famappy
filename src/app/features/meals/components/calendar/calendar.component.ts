@@ -11,7 +11,6 @@ import { CalendarDay, CalendarFacade } from './calendar.facade';
 import { LoadingComponent } from '../../../../shared/layout/overlays/loading/loading.component';
 import { SectionComponent } from '../../../../shared/layout/primitives/section.component';
 import { StackComponent } from '../../../../shared/layout/primitives/stack.component';
-import { RowComponent } from '../../../../shared/layout/primitives/row.component';
 import { InlineComponent } from '../../../../shared/layout/primitives/inline.component';
 
 @Component({
@@ -22,7 +21,6 @@ import { InlineComponent } from '../../../../shared/layout/primitives/inline.com
     LoadingComponent,
     SectionComponent,
     StackComponent,
-    RowComponent,
     InlineComponent,
   ],
   templateUrl: './calendar.component.html',
