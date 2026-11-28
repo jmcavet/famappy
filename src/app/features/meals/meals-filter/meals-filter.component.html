@@ -119,7 +119,9 @@
     <app-button
       [fullWidth]="true"
       [disabled]="nbRecipesFiltered() === 0"
-      routerLink="/meals/selection"
+      [routerLink]="
+        nbRecipesFiltered() > 0 ? '/meals/selection' : null
+      "
       >Validate {{ nbRecipesFiltered() }} Recipes</app-button
     >
   </app-section>
