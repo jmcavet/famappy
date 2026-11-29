@@ -4,11 +4,9 @@ import {
   inject,
   linkedSignal,
   Signal,
-  signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/backend/auth.service';
-import { getAuth, onAuthStateChanged, User } from 'firebase/auth';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { GridResponsiveComponent } from '../../shared/layout/primitives/grid-responsive.component';
 import { StackComponent } from '../../shared/layout/primitives/stack.component';
@@ -116,7 +114,7 @@ export class HomeComponent {
   currentDate = currentDate();
   readonly currentYear = new Date().getFullYear();
 
-  user = signal<User | null>(null);
+  readonly user = this.authService.user;
 
   dataIsLoading = computed(() => {
     if (!this.authService.user() && !this.authService.userLoading()) {
@@ -132,15 +130,6 @@ export class HomeComponent {
       this.shoppingQuickItemsLoading()
     );
   });
-
-  ngOnInit(): void {
-    const auth = getAuth(); // Get Firebase Auth instance
-
-    // Listen for changes in the authentication state
-    onAuthStateChanged(auth, (user) => {
-      this.user.set(user ? user : null);
-    });
-  }
 
   readonly dayMeals = computed(() => {
     // A meal from the backend represents only 1 recipe!
