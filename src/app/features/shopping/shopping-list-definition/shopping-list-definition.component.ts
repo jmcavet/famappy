@@ -6,7 +6,7 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { LoadingComponent } from '../../../shared/layout/overlays/loading/loading.component';
 import { HeaderShellComponent } from '../../../shared/layout/shell/header-shell.component';
 import { PageLayoutComponent } from '../../../shared/layout/primitives/page-layout.component';
@@ -26,7 +26,6 @@ import { StepperComponent } from '../components/stepper/stepper.component';
 @Component({
   selector: 'app-shopping-list-definition',
   imports: [
-    RouterLink,
     LoadingComponent,
     HeaderShellComponent,
     PageLayoutComponent,

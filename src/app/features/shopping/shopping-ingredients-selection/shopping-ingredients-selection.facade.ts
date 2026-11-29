@@ -44,6 +44,13 @@ export class ShoppingIngredientsSelectionFacade {
   readonly ingredientsDisabled = signal<string[]>([]);
   readonly initialMeasures = signal<{ id: string; measure: number }[]>([]);
 
+  resetForNewExport() {
+    this.selectedRecipes.set([]);
+    this.showIngredientCategories.set(false);
+    this.ingredientsDisabled.set([]);
+    this.initialMeasures.set([]);
+  }
+
   /** Private signals */
 
   /* ════════════════════════════════

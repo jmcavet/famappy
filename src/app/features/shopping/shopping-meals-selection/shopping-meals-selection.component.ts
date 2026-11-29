@@ -54,6 +54,31 @@ export class ShoppingMealsSelectionComponent {
 
   weekDays = getWeekDays();
 
+  readonly availableMeals = computed(() => {
+    const meals: { dayName: string; mealType: 'lunch' | 'dinner' }[] = [];
+
+    this.weekDays.forEach(({ dayName }) => {
+      if (this.mealPlannedForDay(dayName, 'lunch')) {
+        meals.push({ dayName, mealType: 'lunch' });
+      }
+      if (this.mealPlannedForDay(dayName, 'dinner')) {
+        meals.push({ dayName, mealType: 'dinner' });
+      }
+    });
+
+    return meals;
+  });
+
+  readonly allAvailableMealsSelected = computed(() => {
+    const meals = this.availableMeals();
+    return (
+      meals.length > 0 &&
+      meals.every(({ dayName, mealType }) =>
+        this.isSelected(dayName, mealType),
+      )
+    );
+  });
+
   // readonly selectedMeals = signal<{ dayName: string; mealType: string }[]>([]);
   selectedMeals = linkedSignal(() => {
     const shoppingMealsSelected =
@@ -75,26 +100,10 @@ export class ShoppingMealsSelectionComponent {
     return uniqueShoppingMealsSelected;
   });
 
-  public selectAll() {
-    this.weekDays.forEach((day) => {
-      const lunchIsPlanned = this.mealPlannedForDay(day.dayName, 'lunch');
-      const dinnerIsPlanned = this.mealPlannedForDay(day.dayName, 'dinner');
-
-      const dayName = day.dayName;
-
-      if (lunchIsPlanned) {
-        this.selectedMeals.update((previous) => [
-          ...previous,
-          { dayName, mealType: 'lunch' },
-        ]);
-      }
-      if (dinnerIsPlanned) {
-        this.selectedMeals.update((previous) => [
-          ...previous,
-          { dayName, mealType: 'dinner' },
-        ]);
-      }
-    });
+  public toggleSelectAll() {
+    this.selectedMeals.set(
+      this.allAvailableMealsSelected() ? [] : this.availableMeals(),
+    );
   }
 
   public toggleSelection(dayName: string, mealType: string) {
