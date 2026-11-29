@@ -10,6 +10,7 @@ import { MealCategoryBackendService } from '../../services/backend/meal-category
 import { RecipeWithId } from '../recipes/components/recipe-card/recipe.model';
 import { MealCategoryDocInBackend } from '../../models/cuisine.model';
 import { MemberDomainFacade } from '../../domain-facades/member.facade';
+import { AuthService } from '../../services/backend/auth.service';
 
 export interface MealDateRef {
   id: string;
@@ -28,6 +29,7 @@ export class MealFacade {
 
   /** Domain access (business state & actions) */
   private memberDomainFacade = inject(MemberDomainFacade);
+  private readonly authService = inject(AuthService);
 
   // Backend services
   private mealBackendService = inject(MealBackendService);
@@ -76,6 +78,7 @@ export class MealFacade {
   */
   readonly dataIsLoading = computed(
     () =>
+      this.authService.userLoading() ||
       this.mealsLoading() ||
       this.membersLoading() ||
       this.recipesLoading() ||
