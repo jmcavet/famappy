@@ -1,14 +1,31 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MealFacade } from './meals.facade';
 import { MealBackendService } from '../../services/backend/meal.service';
 import { MealWithId } from './state/mealCart.model';
+import { AuthService } from '../../services/backend/auth.service';
+import { MemberDomainFacade } from '../../domain-facades/member.facade';
+import { RecipeBackendService } from '../../services/backend/recipe.service';
+import { MealCategoryBackendService } from '../../services/backend/meal-category.service';
 
 /* ---------------------------------------------------
    MOCKS
 --------------------------------------------------- */
 
 class MealBackendServiceMock {
+  loading = signal(false);
+  meals = signal([]);
   deleteMealFromStore = jasmine.createSpy('deleteMealFromStore');
+}
+
+class RecipeBackendServiceMock {
+  loading = signal(false);
+  recipes = signal([]);
+}
+
+class MealCategoryBackendServiceMock {
+  loading = signal(false);
+  mealCategories = signal([]);
 }
 
 /* ---------------------------------------------------
@@ -64,16 +81,37 @@ function createMeal(
 describe('MealFacade', () => {
   let facade: MealFacade;
   let mealBackendService: MealBackendServiceMock;
+  let authService: AuthService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         MealFacade,
         { provide: MealBackendService, useClass: MealBackendServiceMock },
+        { provide: RecipeBackendService, useClass: RecipeBackendServiceMock },
+        {
+          provide: MealCategoryBackendService,
+          useClass: MealCategoryBackendServiceMock,
+        },
+        {
+          provide: MemberDomainFacade,
+          useValue: {
+            membersLoading: signal(false),
+            dbMembers: signal([]),
+          },
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            userLoading: signal(true),
+            user: signal(null),
+          },
+        },
       ],
     });
 
     facade = TestBed.inject(MealFacade);
+    authService = TestBed.inject(AuthService);
     mealBackendService = TestBed.inject(
       MealBackendService,
     ) as unknown as MealBackendServiceMock;
@@ -85,6 +123,15 @@ describe('MealFacade', () => {
 
   it('should be created', () => {
     expect(facade).toBeTruthy();
+  });
+
+  it('should wait for authentication before showing the empty-parent state', () => {
+    expect(facade.nbParents()).toBe(0);
+    expect(facade.dataIsLoading()).toBeTrue();
+
+    authService.userLoading.set(false);
+
+    expect(facade.dataIsLoading()).toBeFalse();
   });
 
   /* ---------------------------------------------------

@@ -21,7 +21,7 @@ export class AuthService {
 
   /** State signals */
   user = signal<(User & { familyName?: string }) | null>(null);
-  userLoading = signal<boolean>(false);
+  userLoading = signal<boolean>(true);
   userName = signal<string>('');
   isLoggingIn = signal<boolean>(false);
   isSigningUp = signal<boolean>(false);
