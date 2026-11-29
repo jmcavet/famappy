@@ -30,6 +30,7 @@ import { IngredientBackendService } from '../../services/backend/ingredient.serv
 import { IngredientCategoryBackendService } from '../../services/backend/ingredient-category.service';
 import { MealType } from '../meals/state/mealCart.model';
 import { MealBackendService } from '../../services/backend/meal.service';
+import { AuthService } from '../../services/backend/auth.service';
 import { Location } from '@angular/common';
 import { StackComponent } from '../../shared/layout/primitives/stack.component';
 import { HeaderShellComponent } from '../../shared/layout/shell/header-shell.component';
@@ -80,6 +81,7 @@ export class RecipesComponent {
   private ingredientCategoryBackendService = inject(
     IngredientCategoryBackendService,
   );
+  private authService = inject(AuthService);
 
   /** Declaration of signals communicating with firestore */
   readonly dbRecipes: Signal<RecipeWithId[]> =
@@ -293,11 +295,12 @@ export class RecipesComponent {
 
   readonly canShowPage = computed(() => {
     return (
-      this.recipesAreLoading() &&
-      this.mealCategoriesAreLoading() &&
-      this.cuisinesAreLoading() &&
-      this.dbRecipeCategories() &&
-      this.ingredientsAreLoading() &&
+      this.authService.userLoading() ||
+      this.recipesAreLoading() ||
+      this.mealCategoriesAreLoading() ||
+      this.cuisinesAreLoading() ||
+      this.recipeCategoriesAreLoading() ||
+      this.ingredientsAreLoading() ||
       this.ingredientCategoriesAreLoading()
     );
   });
