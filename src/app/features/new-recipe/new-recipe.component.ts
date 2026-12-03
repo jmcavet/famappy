@@ -140,14 +140,38 @@ export class NewRecipeComponent {
     });
   }
 
-  goBack() {
+  private get editWasOpenedFromRecipeDetail(): boolean {
+    const state: unknown = this.location.getState();
+    return (
+      typeof state === 'object' &&
+      state !== null &&
+      'returnToRecipeDetail' in state &&
+      state.returnToRecipeDetail === true
+    );
+  }
+
+  async goBack() {
     const recipeId = this.recipeId();
-    this.stateRecipeService.resetRecipeState();
+
     if (recipeId) {
-      this.router.navigate(['/recipes', recipeId]);
-    } else {
-      this.location.back();
+      const navigated = await this.returnToRecipeDetail(recipeId);
+      if (navigated) {
+        this.stateRecipeService.resetRecipeState();
+      }
+      return;
     }
+
+    this.stateRecipeService.resetRecipeState();
+    this.location.back();
+  }
+
+  private async returnToRecipeDetail(recipeId: string): Promise<boolean> {
+    if (this.editWasOpenedFromRecipeDetail) {
+      this.location.back();
+      return true;
+    }
+
+    return this.router.navigate(['/recipes', recipeId], { replaceUrl: true });
   }
 
   async onAddOrUpdateRecipe() {
@@ -229,7 +253,7 @@ export class NewRecipeComponent {
 
         this.toastService.show('Recipe updated in database', 'success');
 
-        const navigated = await this.router.navigate(['/recipes', recipeId]);
+        const navigated = await this.returnToRecipeDetail(recipeId);
         if (navigated) {
           this.stateRecipeService.resetRecipeState();
         }
