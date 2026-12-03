@@ -1,5 +1,5 @@
 .members-page {
-  @apply container-xl page-x-padding space-lg py-6 md:py-8;
+  @apply container-xl page-x-padding space-lg py-6 md:py-8 h-dvh;
 }
 
 .members-header {
