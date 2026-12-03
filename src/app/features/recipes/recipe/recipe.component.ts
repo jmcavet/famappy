@@ -21,7 +21,7 @@ import {
   MealCategoryDocInBackend,
 } from '../../../models/cuisine.model';
 import { RecipeCategoryBackendService } from '../../../services/backend/recipe-category.service';
-import { CommonModule, Location } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ButtonComponent } from '../../../shared/ui/button/button.component';
 import { MinToHourPipe } from '../../../shared/pipes/mintohour.pipe';
 import { CapitalizePipe } from '../../../shared/pipes/capitalize.pipe';
@@ -74,7 +74,6 @@ export class RecipeComponent {
   private recipeCategoryBackendService = inject(RecipeCategoryBackendService);
   private cuisineService = inject(CuisineBackendService);
   private toastService = inject(ToastService);
-  private location = inject(Location);
 
   /** Declaration of signals communicating with firestore */
   readonly dbCuisines: Signal<CuisineDocInBackend[]> =
@@ -118,7 +117,7 @@ export class RecipeComponent {
   }
 
   goBack() {
-    this.location.back();
+    this.router.navigate(['/recipes']);
   }
 
   readonly totalTime = computed(() => {
@@ -259,7 +258,9 @@ export class RecipeComponent {
     if (!recipe) return;
 
     this.recipeStateService.updateRecipeState(recipe, recipe.id);
-    this.router.navigate(['/new-recipe', recipe.id, 'edit']);
+    this.router.navigate(['/new-recipe', recipe.id, 'edit'], {
+      state: { returnToRecipeDetail: true },
+    });
   }
 
   openDeleteModal(event: MouseEvent, recipeId: string) {
