@@ -24,28 +24,34 @@
     </app-header-shell>
 
     <app-page-layout>
-      <app-section>
+      <app-section [surface]="0" [shadow]="false">
         <app-stack variant="section">
           @for (recipeCategory of dbRecipeCategoriesSorted(); track $index) {
-            <app-row>
-              <span>{{ recipeCategory.name | capitalize }}</span>
-              <app-inline>
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  (clicked)="openUpdateModal($event, recipeCategory)"
-                  ><i class="fa-regular fa-pen-to-square text-xl"></i
-                ></app-button>
+            <div
+              class="flex items-center justify-between gap-2 rounded inset-inline-sm surface-1"
+            >
+              <span class="min-w-0 break-words">{{
+                recipeCategory.name | capitalize
+              }}</span>
+              <div class="shrink-0">
+                <app-inline gap="xs">
+                  <app-button
+                    variant="ghost"
+                    size="sm"
+                    (clicked)="openUpdateModal($event, recipeCategory)"
+                    ><i class="fa-regular fa-pen-to-square text-xl"></i
+                  ></app-button>
 
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  color="danger"
-                  (clicked)="openDeleteModal($event, recipeCategory.id)"
-                  ><i class="fa-regular fa-trash-can text-xl"></i
-                ></app-button>
-              </app-inline>
-            </app-row>
+                  <app-button
+                    variant="ghost"
+                    size="sm"
+                    color="danger"
+                    (clicked)="openDeleteModal($event, recipeCategory.id)"
+                    ><i class="fa-regular fa-trash-can text-xl"></i
+                  ></app-button>
+                </app-inline>
+              </div>
+            </div>
           }
         </app-stack>
       </app-section>
