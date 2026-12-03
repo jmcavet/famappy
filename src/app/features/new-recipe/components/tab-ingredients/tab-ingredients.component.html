@@ -17,34 +17,28 @@
           >
         </app-row>
 
-        <app-stack variant="compact">
-          <app-form-grid align="center" [responsive]="true">
-            <app-inline
-              ><i class="fa-solid fa-scale-unbalanced-flip"></i>
-              <span class="text-lg">Quantity</span></app-inline
-            >
+        <app-row>
+          <app-inline>
+            <i class="fa-solid fa-scale-unbalanced-flip"></i>
+            <span class="text-lg">Quantity</span>
+          </app-inline>
 
-            <app-inline>
-              <input
-                type="number"
-                id="measure"
-                formControlName="measure"
-                class="inset-x-md surface-1"
-                autocomplete="off"
-                min="0"
-                step="any"
-              />
+          <app-inline gap="sm">
+            <input
+              type="number"
+              id="measure"
+              formControlName="measure"
+              class="inset-x-md surface-1"
+              autocomplete="off"
+              min="0"
+              step="any"
+            />
 
-              @if (ingredient()?.unit !== null) {
-                <span> {{ ingredient()?.unit }}</span>
-              }
-            </app-inline>
-          </app-form-grid>
-
-          @if (form.get("measure")?.hasError("notANumber")) {
-            <p class="measure-error">Value must be a number.</p>
-          }
-        </app-stack>
+            @if (ingredient()?.unit !== null) {
+              <span> {{ ingredient()?.unit }}</span>
+            }
+          </app-inline>
+        </app-row>
 
         <app-button
           [fullWidth]="true"
