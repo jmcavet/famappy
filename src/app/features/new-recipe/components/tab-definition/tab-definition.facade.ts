@@ -194,6 +194,21 @@ export class TabDefinitionFacade {
       this.recipeService.resetRecipeState();
     } else {
       this.recipeService.mustPreserveState.set(false);
+      const existingCategoryIds = new Set(
+        this.dbRecipeCategories().map((category) => category.id),
+      );
+      const recipeCategoryIds = this.recipeService
+        .recipeState()
+        .recipeCategoryIds.filter((id) => existingCategoryIds.has(id));
+      if (
+        recipeCategoryIds.length !==
+        this.recipeService.recipeState().recipeCategoryIds.length
+      ) {
+        this.recipeService.updateProperty(
+          'recipeCategoryIds',
+          recipeCategoryIds,
+        );
+      }
     }
 
     const state = this.recipeService.recipeState();
@@ -283,6 +298,10 @@ export class TabDefinitionFacade {
       [
         'scrollTargetMealCategory',
         sessionStorage.getItem('scrollTargetMealCategory'),
+      ],
+      [
+        'scrollTargetRecipeCategories',
+        sessionStorage.getItem('scrollTargetRecipeCategories'),
       ],
     ] as const;
 
@@ -389,6 +408,18 @@ export class TabDefinitionFacade {
     sessionStorage.setItem('scrollTargetMealCategory', 'btn-meal-category');
     sessionStorage.removeItem('scrollTargetCuisine');
     this.router.navigate(['/meal-category']);
+  }
+
+  public navigateToManageRecipeCategories() {
+    this.saveTargetViewportPosition('recipe-categories-actions');
+    sessionStorage.setItem(
+      'scrollTargetRecipeCategories',
+      'recipe-categories-actions',
+    );
+    sessionStorage.removeItem('scrollTargetCuisine');
+    sessionStorage.removeItem('scrollTargetMealCategory');
+    this.recipeService.mustPreserveState.set(true);
+    this.router.navigate(['/manage-recipe-categories']);
   }
 
   private saveTargetViewportPosition(targetId: string) {

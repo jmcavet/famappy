@@ -143,6 +143,10 @@ export class TabDefinitionComponent {
     this.facade.navigateToMealCategoryPage();
   }
 
+  navigateToManageRecipeCategories() {
+    this.facade.navigateToManageRecipeCategories();
+  }
+
   ngAfterViewInit() {
     this.facade.scrollBackToCuisineButton();
   }

@@ -296,15 +296,34 @@
             <i class="fa-solid fa-tag"></i>
             <span class="text-lg">Recipe Categories</span>
           </app-inline>
-          <app-inline gap="sm">
-            <i class="fa-regular fa-plus"></i>
-            <app-button
-              variant="ghost"
-              (clicked)="openAddRecipeCategoryInputModal($event)"
-              >New Category</app-button
-            >
-          </app-inline>
         </app-row>
+
+        <div
+          id="recipe-categories-actions"
+          class="flex flex-wrap items-center justify-between gap-2"
+        >
+          <app-button
+            variant="ghost"
+            color="primary"
+            size="sm"
+            (clicked)="openAddRecipeCategoryInputModal($event)"
+          >
+            <i class="fa-regular fa-plus mr-2" aria-hidden="true"></i>
+            New category
+          </app-button>
+          <app-button
+            variant="ghost"
+            color="neutral"
+            size="sm"
+            (clicked)="navigateToManageRecipeCategories()"
+          >
+            <i
+              class="fa-regular fa-pen-to-square mr-2"
+              aria-hidden="true"
+            ></i>
+            Manage categories
+          </app-button>
+        </div>
 
         <app-inline [wrap]="true">
           @for (recipeCategory of dbRecipeCategories(); track $index) {
