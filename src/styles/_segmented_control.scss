@@ -4,10 +4,29 @@
     bg-neutral-50 dark:bg-neutral-800 shadow;
   }
 
+  .segmented.w-full {
+    @apply flex min-w-0;
+  }
+
+  .segmented.w-full > * {
+    min-width: 0;
+  }
+
   .segmented-btn {
     @apply whitespace-nowrap py-2 text-base font-medium text-center rounded-3xl
            text-neutral-700 hover:bg-neutral-100
            dark:text-neutral-300 dark:hover:bg-neutral-700;
+  }
+
+  .segmented.w-full .segmented-btn {
+    min-width: 0;
+  }
+
+  @media (max-width: 640px) {
+    .segmented.w-full .segmented-btn {
+      @apply px-1 text-sm whitespace-normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   /* Colors when activated */
