@@ -7,6 +7,7 @@ import { ModalHostComponent } from './shared/layout/overlays/modal/modal-host.co
 import { ContextMenuHostComponent } from './shared/layout/overlays/context-menu/context-menu-host/context-menu-host.component';
 import { ToastContainerComponent } from './shared/layout/overlays/toast-container/toast-container.component';
 import { PwaUpdateService } from './pwa/pwa-update.service';
+import { NetworkStatusService } from './pwa/network-status.service';
 
 @Component({
   selector: 'app-root',
@@ -22,6 +23,7 @@ import { PwaUpdateService } from './pwa/pwa-update.service';
 })
 export class AppComponent implements AfterViewInit {
   private readonly pwaUpdateService = inject(PwaUpdateService);
+  readonly isOnline = inject(NetworkStatusService).isOnline;
 
   @ViewChild(ToastContainerComponent)
   toastContainer!: ToastContainerComponent;
