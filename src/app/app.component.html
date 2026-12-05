@@ -1,3 +1,13 @@
+@if (!isOnline()) {
+  <div class="offline-status" role="status" aria-live="polite">
+    <strong class="offline-status-title">You're offline</strong>
+    <span>
+      Previously loaded data may be available. Firestore changes will sync when
+      you're back online; some features still need an internet connection.
+    </span>
+  </div>
+}
+
 <router-outlet />
 
 <app-toast-container></app-toast-container>

@@ -56,6 +56,27 @@ To execute unit tests with the [Karma](https://karma-runner.github.io) test runn
 ng test
 ```
 
+## Offline support
+
+The production build includes Angular's service worker, which caches the
+application shell after the app has been opened online. Firestore uses
+persistent browser storage, so data from queries already loaded on the device
+can be available without a connection. Firestore also queues supported writes
+and syncs them when connectivity returns. The app shows a notice when the
+browser reports that it is offline.
+
+For shopping-center use, open the installed app and load the shopping lists (and
+any other data you need) while online before leaving. Offline support is limited
+to data and static assets already cached by the browser; it does not guarantee
+that every screen, new sign-in, remote image, or external font/icon will work
+offline. Data stays in the browser's persistent cache, so use this on a trusted
+personal device rather than a shared or public one.
+
+To try it locally, build and serve the production output over HTTPS (or
+localhost), open the app once while online, then use browser developer tools to
+switch to offline mode and reload. The service worker is intentionally disabled
+in the development server.
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:

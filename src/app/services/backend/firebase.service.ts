@@ -1,7 +1,11 @@
 import { Injectable } from '@angular/core';
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { environment } from '../../../environments/environment';
 
@@ -20,7 +24,11 @@ export class FirebaseService {
     return this._auth;
   }
 
-  private _db = getFirestore(this._app);
+  private _db = initializeFirestore(this._app, {
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager(),
+    }),
+  });
   get db() {
     return this._db;
   }
