@@ -1,4 +1,10 @@
-import { AfterViewInit, Component, inject, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  effect,
+  inject,
+  ViewChild,
+} from '@angular/core';
 
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -23,7 +29,16 @@ import { NetworkStatusService } from './pwa/network-status.service';
 })
 export class AppComponent implements AfterViewInit {
   private readonly pwaUpdateService = inject(PwaUpdateService);
-  readonly isOnline = inject(NetworkStatusService).isOnline;
+  private readonly networkStatus = inject(NetworkStatusService);
+  readonly showOfflineNotice = this.networkStatus.showOfflineNotice;
+  private readonly reloadAfterReconnect = effect(() => {
+    if (
+      this.networkStatus.connectionRestored() &&
+      typeof window !== 'undefined'
+    ) {
+      window.location.reload();
+    }
+  });
 
   @ViewChild(ToastContainerComponent)
   toastContainer!: ToastContainerComponent;
