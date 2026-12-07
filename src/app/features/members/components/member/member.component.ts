@@ -20,6 +20,7 @@ import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { ModalService } from '../../../../shared/layout/overlays/modal/modal.service';
 import { ModalConfirmComponent } from '../../../../shared/layout/overlays/modal/modal-confirm/modal-confirm.component';
 import { LoadingComponent } from '../../../../shared/layout/overlays/loading/loading.component';
+import { DeviceMemberSelectionService } from '../../device-member-selection.service';
 
 @Component({
   selector: 'app-member',
@@ -39,6 +40,7 @@ export class MemberComponent {
 
   /** Services */
   private memberBackendService = inject(MemberBackendService);
+  private deviceMemberSelectionService = inject(DeviceMemberSelectionService);
 
   /** Declaration of signals communicating with firestore */
   readonly memberIsBeingDeleted = this.memberBackendService.deleting;
@@ -48,6 +50,9 @@ export class MemberComponent {
 
   member = input.required<MemberWithId>();
   members = input.required<MemberWithId[]>();
+  readonly isSelectedForThisDevice = computed(
+    () => this.deviceMemberSelectionService.selectedMemberId() === this.member().id,
+  );
 
   memberForm: FormGroup = this._formBuilder.group({});
 
@@ -100,5 +105,9 @@ export class MemberComponent {
     } catch (error) {
       console.error('Error removing member: ', error);
     }
+  }
+
+  toggleDeviceMemberSelection() {
+    this.deviceMemberSelectionService.toggle(this.member().id);
   }
 }

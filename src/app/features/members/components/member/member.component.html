@@ -2,6 +2,21 @@
   <div class="title">
     {{ title() }}
   </div>
+  @if (member().type === 'parent') {
+    <button
+      type="button"
+      class="device-identity-toggle"
+      [class.device-identity-toggle-selected]="isSelectedForThisDevice()"
+      [attr.aria-pressed]="isSelectedForThisDevice()"
+      (click)="toggleDeviceMemberSelection()"
+    >
+      @if (isSelectedForThisDevice()) {
+        This is me on this device
+      } @else {
+        This is me
+      }
+    </button>
+  }
   <form [formGroup]="memberForm">
     <div class="form-el-container">
       <label for="name">Name</label>
