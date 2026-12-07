@@ -1,4 +1,4 @@
-@if (!isOnline()) {
+@if (showOfflineNotice()) {
   <div class="offline-status" role="status" aria-live="polite">
     <strong class="offline-status-title">You're offline</strong>
     <span>
