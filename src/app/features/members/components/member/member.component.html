@@ -2,6 +2,46 @@
   <div class="title">
     {{ title() }}
   </div>
+  @if (member().type === 'parent') {
+    <button
+      type="button"
+      class="device-identity-toggle"
+      [class.device-identity-toggle-selected]="isSelectedForThisDevice()"
+      [attr.aria-pressed]="isSelectedForThisDevice()"
+      (click)="toggleDeviceMemberSelection()"
+    >
+      @if (isSelectedForThisDevice()) {
+        This is me on this device
+      } @else {
+        This is me
+      }
+    </button>
+    @if (isSelectedForThisDevice()) {
+      <div class="device-reminder-control">
+        <button
+          type="button"
+          class="device-reminder-toggle"
+          [attr.aria-pressed]="mealRemindersEnabled()"
+          (click)="toggleMealReminders()"
+        >
+          {{
+            mealRemindersEnabled()
+              ? "Disable meal reminders"
+              : "Enable meal reminders"
+          }}
+        </button>
+        <p class="device-reminder-help">
+          When enabled, Famappy will send a reminder around 9:00 in this
+          device’s timezone, even when the app is closed.
+        </p>
+        @if (mealReminderMessage()) {
+          <p class="device-reminder-message" role="status">
+            {{ mealReminderMessage() }}
+          </p>
+        }
+      </div>
+    }
+  }
   <form [formGroup]="memberForm">
     <div class="form-el-container">
       <label for="name">Name</label>

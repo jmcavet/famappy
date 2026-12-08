@@ -20,6 +20,8 @@ import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { ModalService } from '../../../../shared/layout/overlays/modal/modal.service';
 import { ModalConfirmComponent } from '../../../../shared/layout/overlays/modal/modal-confirm/modal-confirm.component';
 import { LoadingComponent } from '../../../../shared/layout/overlays/loading/loading.component';
+import { DeviceMemberSelectionService } from '../../device-member-selection.service';
+import { MealReminderService } from '../../../meals/meal-reminder.service';
 
 @Component({
   selector: 'app-member',
@@ -39,6 +41,8 @@ export class MemberComponent {
 
   /** Services */
   private memberBackendService = inject(MemberBackendService);
+  private deviceMemberSelectionService = inject(DeviceMemberSelectionService);
+  private mealReminderService = inject(MealReminderService);
 
   /** Declaration of signals communicating with firestore */
   readonly memberIsBeingDeleted = this.memberBackendService.deleting;
@@ -48,6 +52,13 @@ export class MemberComponent {
 
   member = input.required<MemberWithId>();
   members = input.required<MemberWithId[]>();
+  readonly isSelectedForThisDevice = computed(
+    () =>
+      this.deviceMemberSelectionService.selectedMemberId() ===
+      this.member().id,
+  );
+  readonly mealRemindersEnabled = this.mealReminderService.enabled;
+  readonly mealReminderMessage = signal('');
 
   memberForm: FormGroup = this._formBuilder.group({});
 
@@ -99,6 +110,69 @@ export class MemberComponent {
       await this.memberBackendService.removeMemberFromStore(this.member().id);
     } catch (error) {
       console.error('Error removing member: ', error);
+    }
+  }
+
+  async toggleDeviceMemberSelection() {
+    this.mealReminderMessage.set('');
+    this.deviceMemberSelectionService.toggle(this.member().id);
+
+    try {
+      await this.mealReminderService.updateDeviceMember(
+        this.deviceMemberSelectionService.selectedMemberId(),
+      );
+    } catch (error) {
+      console.error('Could not update the reminder recipient:', error);
+      this.mealReminderMessage.set(
+        'Could not update the reminder recipient. Please try again.',
+      );
+    }
+  }
+
+  async toggleMealReminders() {
+    this.mealReminderMessage.set('');
+
+    if (this.mealRemindersEnabled()) {
+      try {
+        await this.mealReminderService.disable();
+      } catch (error) {
+        console.error('Could not disable meal reminders:', error);
+        this.mealReminderMessage.set(
+          'Could not disable meal reminders. Please try again.',
+        );
+      }
+      return;
+    }
+
+    try {
+      const result = await this.mealReminderService.enable(this.member().id);
+
+      if (result === 'denied') {
+        this.mealReminderMessage.set(
+          'Notifications are blocked. Allow them in your browser settings to enable reminders.',
+        );
+      } else if (result === 'dismissed') {
+        this.mealReminderMessage.set(
+          'Allow notifications in the browser prompt to enable reminders.',
+        );
+      } else if (result === 'unsupported') {
+        this.mealReminderMessage.set(
+          'This browser does not support notifications.',
+        );
+      } else if (result === 'service-worker-unavailable') {
+        this.mealReminderMessage.set(
+          'Background notifications require the production app service worker; they are not available with ng serve.',
+        );
+      } else if (result === 'configuration-missing') {
+        this.mealReminderMessage.set(
+          'Push notifications are not configured yet. Add the web-push public key to the app configuration.',
+        );
+      }
+    } catch (error) {
+      console.error('Could not enable meal reminders:', error);
+      this.mealReminderMessage.set(
+        'Could not enable notifications. Please try again.',
+      );
     }
   }
 }

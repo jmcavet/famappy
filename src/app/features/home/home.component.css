@@ -2,6 +2,78 @@ button {
   @apply px-6 py-4 rounded-lg;
 }
 
+.meal-reminder-overlay {
+  @apply pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/55 p-4;
+  backdrop-filter: blur(3px);
+}
+
+.meal-reminder-banner {
+  @apply pointer-events-auto w-full max-w-md rounded-2xl border-2 border-primary-500 bg-gradient-to-br from-secondary-50 via-white to-primary-100 p-5 dark:from-neutral-900 dark:via-neutral-800 dark:to-primary-900;
+  animation: meal-reminder-enter 480ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  box-shadow:
+    0 24px 70px rgb(15 23 42 / 40%),
+    0 0 30px hsl(225 85% 45% / 35%);
+}
+
+.meal-reminder-banner-header {
+  @apply flex items-start justify-between gap-4;
+}
+
+.meal-reminder-heading {
+  @apply flex min-w-0 items-center gap-3;
+}
+
+.meal-reminder-icon {
+  @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xl text-white shadow-lg;
+}
+
+.meal-reminder-eyebrow {
+  @apply text-xs font-bold uppercase tracking-widest text-secondary-700 dark:text-secondary-300;
+}
+
+.meal-reminder-banner-title {
+  @apply mt-1 text-xl font-extrabold leading-tight text-primary-950 dark:text-white;
+}
+
+.meal-reminder-banner-dismiss {
+  @apply flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full bg-white/70 p-0 text-neutral-700 shadow-sm hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:bg-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-600;
+}
+
+.meal-reminder-recipes {
+  @apply mt-5 space-y-2;
+}
+
+.meal-reminder-recipe {
+  @apply flex items-start gap-3 rounded-lg border-l-4 border-primary-500 bg-white/80 px-3 py-3 text-sm font-medium text-neutral-900 shadow-sm dark:bg-neutral-800 dark:text-white;
+}
+
+.meal-reminder-meal-type {
+  @apply w-14 shrink-0 capitalize font-bold text-secondary-700 dark:text-secondary-300;
+}
+
+@keyframes meal-reminder-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.92);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meal-reminder-banner {
+    animation: none;
+  }
+}
+
 .cook {
   @apply bg-neutral-500 text-rose-50 dark:text-neutral-800 hover:bg-neutral-600 dark:bg-neutral-500 dark:hover:bg-neutral-600 text-xs sm:text-base px-2 py-1 min-w-10 rounded-full;
 }

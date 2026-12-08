@@ -5,6 +5,9 @@ lib/**/*.js.map
 # TypeScript v1 declaration files
 typings/
 
+# Firebase parameter configuration is project-specific and may contain contacts.
+.env*
+
 # Node.js dependency directory
 node_modules/
 *.local

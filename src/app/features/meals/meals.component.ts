@@ -1,4 +1,4 @@
-import { Component, computed, inject, effect } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MealDayCardComponent } from './components/meal-day-card/meal-day-card.component';
 import { CalendarComponent } from './components/calendar/calendar.component';

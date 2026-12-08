@@ -43,6 +43,39 @@ service cloud.firestore {
                                   && request.auth.uid == userId;
     }
 
+    // Push subscriptions are only writable by their owning account.
+    // Delivery fields are managed exclusively by Cloud Functions.
+    match /notification-devices/{deviceId} {
+      allow create: if isAuthenticated()
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.keys().hasOnly([
+                      'userId',
+                      'memberId',
+                      'subscription',
+                      'timeZone',
+                      'enabled',
+                      'updatedAt'
+                    ])
+                    && request.resource.data.memberId is string
+                    && request.resource.data.enabled is bool;
+
+      allow read, delete: if isAuthenticated()
+                          && isOwnerExisting();
+
+      allow update: if isAuthenticated()
+                    && isOwnerExisting()
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys()
+                         .hasOnly([
+                           'memberId',
+                           'subscription',
+                           'timeZone',
+                           'enabled',
+                           'updatedAt'
+                         ]);
+    }
+
     
     function isAllowedCollection(collection) {
       return collection in [

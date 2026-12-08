@@ -1,4 +1,43 @@
 <div class="h-full layout-hcf">
+  @if (mealReminderBanner(); as reminder) {
+    <div class="meal-reminder-overlay">
+      <section
+        class="meal-reminder-banner"
+        role="status"
+        aria-labelledby="meal-reminder-title"
+      >
+        <div class="meal-reminder-banner-header">
+          <div class="meal-reminder-heading">
+            <span class="meal-reminder-icon" aria-hidden="true">
+              <i class="fa-solid fa-bell"></i>
+            </span>
+            <div>
+              <p class="meal-reminder-eyebrow">Cooking reminder</p>
+              <h2 id="meal-reminder-title" class="meal-reminder-banner-title">
+                Today’s meals to prepare
+              </h2>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="meal-reminder-banner-dismiss"
+            aria-label="Dismiss today's meal reminder"
+            (click)="dismissMealReminderBanner()"
+          >
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <ul class="meal-reminder-recipes">
+          @for (meal of reminder.meals; track $index) {
+            <li class="meal-reminder-recipe">
+              <span class="meal-reminder-meal-type">{{ meal.mealType }}</span>
+              <span>{{ meal.recipeName }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
   <app-header-shell>
     <app-section inset="xl" [surface]="1" [shadow]="false">
       <app-row>
