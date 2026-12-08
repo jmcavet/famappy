@@ -1,21 +1,21 @@
-import { initializeApp } from 'firebase-admin/app';
+import {initializeApp} from "firebase-admin/app";
 import {
   DocumentReference,
   FieldValue,
   getFirestore,
   Timestamp,
-} from 'firebase-admin/firestore';
-import { defineSecret, defineString } from 'firebase-functions/params';
-import * as logger from 'firebase-functions/logger';
-import { onSchedule } from 'firebase-functions/v2/scheduler';
-import * as webpush from 'web-push';
+} from "firebase-admin/firestore";
+import {defineSecret, defineString} from "firebase-functions/params";
+import * as logger from "firebase-functions/logger";
+import {onSchedule} from "firebase-functions/v2/scheduler";
+import * as webpush from "web-push";
 
 initializeApp();
 
 const db = getFirestore();
-const vapidPublicKey = defineSecret('WEB_PUSH_VAPID_PUBLIC_KEY');
-const vapidPrivateKey = defineSecret('WEB_PUSH_VAPID_PRIVATE_KEY');
-const vapidContact = defineString('WEB_PUSH_CONTACT');
+const vapidPublicKey = defineSecret("WEB_PUSH_VAPID_PUBLIC_KEY");
+const vapidPrivateKey = defineSecret("WEB_PUSH_VAPID_PRIVATE_KEY");
+const vapidContact = defineString("WEB_PUSH_CONTACT");
 const deliveryLeaseMs = 15 * 60 * 1000;
 
 interface PushSubscription {
@@ -44,7 +44,7 @@ interface DueDevice {
 }
 
 interface ReminderItem {
-  mealType: 'lunch' | 'dinner';
+  mealType: "lunch" | "dinner";
   recipeName: string;
 }
 
@@ -55,8 +55,8 @@ interface HouseholdMealData {
 
 export const sendDailyMealReminders = onSchedule(
   {
-    schedule: 'every 5 minutes',
-    timeZone: 'Etc/UTC',
+    schedule: "every 5 minutes",
+    timeZone: "Etc/UTC",
     timeoutSeconds: 300,
     secrets: [vapidPublicKey, vapidPrivateKey],
   },
@@ -68,18 +68,18 @@ export const sendDailyMealReminders = onSchedule(
     );
 
     const devicesSnapshot = await db
-      .collection('notification-devices')
-      .where('enabled', '==', true)
+      .collection("notification-devices")
+      .where("enabled", "==", true)
       .get();
     const dueDevicesByUser = new Map<string, DueDevice[]>();
     const now = new Date();
 
     for (const deviceSnapshot of devicesSnapshot.docs) {
       const data = deviceSnapshot.data();
-      const userId = readString(data['userId']);
-      const memberId = readString(data['memberId']);
-      const timeZone = readString(data['timeZone']);
-      const subscription = readPushSubscription(data['subscription']);
+      const userId = readString(data["userId"]);
+      const memberId = readString(data["memberId"]);
+      const timeZone = readString(data["timeZone"]);
+      const subscription = readPushSubscription(data["subscription"]);
 
       if (!userId || !memberId || !timeZone || !subscription) continue;
 
@@ -87,7 +87,7 @@ export const sendDailyMealReminders = onSchedule(
       try {
         localDateTime = getLocalDateTime(now, timeZone);
       } catch (error) {
-        logger.warn('Skipping a reminder device with an invalid timezone.', {
+        logger.warn("Skipping a reminder device with an invalid timezone.", {
           deviceId: deviceSnapshot.id,
           timeZone,
           error,
@@ -95,7 +95,7 @@ export const sendDailyMealReminders = onSchedule(
         continue;
       }
 
-      if (localDateTime.hour !== 21) continue;
+      if (localDateTime.hour !== 9) continue;
 
       const dueDevice: DueDevice = {
         ref: deviceSnapshot.ref,
@@ -128,13 +128,13 @@ export const sendDailyMealReminders = onSchedule(
           await webpush.sendNotification(
             device.subscription,
             createNotificationPayload(reminderItems),
-            { TTL: 60 * 60 },
+            {TTL: 60 * 60},
           );
           await device.ref.update({
             lastReminderDate: device.localDateTime.dateKey,
             lastReminderAt: FieldValue.serverTimestamp(),
             deliveryDate: device.localDateTime.dateKey,
-            deliveryStatus: 'sent',
+            deliveryStatus: "sent",
             deliveryLeaseUntil: FieldValue.delete(),
           });
         } catch (error) {
@@ -142,7 +142,7 @@ export const sendDailyMealReminders = onSchedule(
 
           if (statusCode === 404 || statusCode === 410) {
             await device.ref.delete();
-            logger.warn('Removed an expired meal reminder subscription.', {
+            logger.warn("Removed an expired meal reminder subscription.", {
               deviceId: device.deviceId,
               statusCode,
             });
@@ -150,10 +150,10 @@ export const sendDailyMealReminders = onSchedule(
           }
 
           await device.ref.update({
-            deliveryStatus: 'failed',
+            deliveryStatus: "failed",
             deliveryLeaseUntil: FieldValue.delete(),
           });
-          logger.error('Could not send a meal reminder.', {
+          logger.error("Could not send a meal reminder.", {
             deviceId: device.deviceId,
             error,
           });
@@ -172,13 +172,13 @@ async function loadHouseholdMealData(
   userId: string,
 ): Promise<HouseholdMealData> {
   const [mealsSnapshot, recipesSnapshot] = await Promise.all([
-    db.collection('meals').where('userId', '==', userId).get(),
-    db.collection('recipes').where('userId', '==', userId).get(),
+    db.collection("meals").where("userId", "==", userId).get(),
+    db.collection("recipes").where("userId", "==", userId).get(),
   ]);
   const recipeTitles = new Map<string, string>();
 
   for (const recipeSnapshot of recipesSnapshot.docs) {
-    const title = readString(recipeSnapshot.data()['title']);
+    const title = readString(recipeSnapshot.data()["title"]);
     if (title) recipeTitles.set(recipeSnapshot.id, title);
   }
 
@@ -205,15 +205,15 @@ async function claimDailyDelivery(
     const data = snapshot.data();
     if (!data) return false;
     if (
-      data['enabled'] !== true ||
-      data['userId'] !== device.userId ||
-      data['memberId'] !== device.memberId ||
-      data['lastReminderDate'] === device.localDateTime.dateKey
+      data["enabled"] !== true ||
+      data["userId"] !== device.userId ||
+      data["memberId"] !== device.memberId ||
+      data["lastReminderDate"] === device.localDateTime.dateKey
     ) {
       return false;
     }
 
-    const currentSubscription = readPushSubscription(data['subscription']);
+    const currentSubscription = readPushSubscription(data["subscription"]);
     if (
       !currentSubscription ||
       currentSubscription.endpoint !== device.subscription.endpoint
@@ -221,10 +221,10 @@ async function claimDailyDelivery(
       return false;
     }
 
-    const leaseUntil = data['deliveryLeaseUntil'];
+    const leaseUntil = data["deliveryLeaseUntil"];
     if (
-      data['deliveryDate'] === device.localDateTime.dateKey &&
-      data['deliveryStatus'] === 'sending' &&
+      data["deliveryDate"] === device.localDateTime.dateKey &&
+      data["deliveryStatus"] === "sending" &&
       leaseUntil instanceof Timestamp &&
       leaseUntil.toMillis() > now
     ) {
@@ -233,7 +233,7 @@ async function claimDailyDelivery(
 
     transaction.update(device.ref, {
       deliveryDate: device.localDateTime.dateKey,
-      deliveryStatus: 'sending',
+      deliveryStatus: "sending",
       deliveryLeaseUntil: Timestamp.fromMillis(now + deliveryLeaseMs),
     });
     return true;
@@ -256,29 +256,29 @@ function getReminderItems(
 
   for (const mealSnapshot of householdData.meals) {
     const meal = mealSnapshot.data();
-    const weekDay = asRecord(meal['weekDay']);
+    const weekDay = asRecord(meal["weekDay"]);
 
     if (
-      meal['cookId'] !== memberId ||
+      meal["cookId"] !== memberId ||
       !weekDay ||
-      weekDay['year'] !== localDateTime.year ||
-      weekDay['monthName'] !== localDateTime.monthName ||
-      weekDay['dayOfMonth'] !== localDateTime.dayOfMonth
+      weekDay["year"] !== localDateTime.year ||
+      weekDay["monthName"] !== localDateTime.monthName ||
+      weekDay["dayOfMonth"] !== localDateTime.dayOfMonth
     ) {
       continue;
     }
 
-    const mealType = meal['mealType'];
-    if (mealType !== 'lunch' && mealType !== 'dinner') continue;
+    const mealType = meal["mealType"];
+    if (mealType !== "lunch" && mealType !== "dinner") continue;
 
-    const manualRecipe = asRecord(meal['manualRecipe']);
-    const manualName = readString(manualRecipe?.['name']);
-    const recipeId = readString(meal['recipeId']);
+    const manualRecipe = asRecord(meal["manualRecipe"]);
+    const manualName = readString(manualRecipe?.["name"]);
+    const recipeId = readString(meal["recipeId"]);
     const recipeName =
       manualName ??
       (recipeId ? householdData.recipeTitles.get(recipeId) : undefined);
 
-    if (recipeName) items.push({ mealType, recipeName });
+    if (recipeName) items.push({mealType, recipeName});
   }
 
   return items;
@@ -290,7 +290,7 @@ function getReminderItems(
  * @return {string} A serialized notification payload.
  */
 function createNotificationPayload(items: readonly ReminderItem[]): string {
-  const body = (['lunch', 'dinner'] as const)
+  const body = (["lunch", "dinner"] as const)
     .map((mealType) => {
       const recipeNames = items
         .filter((item) => item.mealType === mealType)
@@ -298,20 +298,20 @@ function createNotificationPayload(items: readonly ReminderItem[]): string {
       if (recipeNames.length === 0) return null;
 
       const label = mealType[0].toUpperCase() + mealType.slice(1);
-      return `${label}: ${recipeNames.join(', ')}`;
+      return `${label}: ${recipeNames.join(", ")}`;
     })
     .filter((line): line is string => line !== null)
-    .join('\n');
+    .join("\n");
 
   return JSON.stringify({
     notification: {
-      title: 'Meals to prepare today',
+      title: "Meals to prepare today",
       body,
       data: {
         onActionClick: {
           default: {
-            operation: 'openWindow',
-            url: '/',
+            operation: "openWindow",
+            url: "/",
           },
         },
       },
@@ -327,35 +327,35 @@ function createNotificationPayload(items: readonly ReminderItem[]): string {
  */
 function getLocalDateTime(date: Date, timeZone: string): LocalDateTime {
   const parts: Record<string, string> = {};
-  const formatter = new Intl.DateTimeFormat('en-US', {
+  const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    hourCycle: 'h23',
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
   });
   for (const part of formatter.formatToParts(date)) {
     parts[part.type] = part.value;
   }
 
-  const year = Number(parts['year']);
-  const month = Number(parts['month']);
-  const dayOfMonth = Number(parts['day']);
-  const hour = Number(parts['hour']);
+  const year = Number(parts["year"]);
+  const month = Number(parts["month"]);
+  const dayOfMonth = Number(parts["day"]);
+  const hour = Number(parts["hour"]);
   if (![year, month, dayOfMonth, hour].every(Number.isFinite)) {
-    throw new Error('Could not determine the device local date and time.');
+    throw new Error("Could not determine the device local date and time.");
   }
 
-  const monthName = new Intl.DateTimeFormat('en-US', {
+  const monthName = new Intl.DateTimeFormat("en-US", {
     timeZone,
-    month: 'long',
+    month: "long",
   }).format(date);
-  const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(
+  const dateKey = `${year}-${String(month).padStart(2, "0")}-${String(
     dayOfMonth,
-  ).padStart(2, '0')}`;
+  ).padStart(2, "0")}`;
 
-  return { dateKey, year, monthName, dayOfMonth, hour };
+  return {dateKey, year, monthName, dayOfMonth, hour};
 }
 
 /**
@@ -365,16 +365,16 @@ function getLocalDateTime(date: Date, timeZone: string): LocalDateTime {
  */
 function readPushSubscription(value: unknown): PushSubscription | null {
   const subscription = asRecord(value);
-  const keys = asRecord(subscription?.['keys']);
-  const endpoint = readString(subscription?.['endpoint']);
-  const auth = readString(keys?.['auth']);
-  const p256dh = readString(keys?.['p256dh']);
+  const keys = asRecord(subscription?.["keys"]);
+  const endpoint = readString(subscription?.["endpoint"]);
+  const auth = readString(keys?.["auth"]);
+  const p256dh = readString(keys?.["p256dh"]);
 
   if (!endpoint || !auth || !p256dh || !isAllowedPushEndpoint(endpoint)) {
     return null;
   }
 
-  return { endpoint, keys: { auth, p256dh } };
+  return {endpoint, keys: {auth, p256dh}};
 }
 
 /**
@@ -386,19 +386,19 @@ function isAllowedPushEndpoint(endpoint: string): boolean {
   let hostname: string;
   try {
     const url = new URL(endpoint);
-    if (url.protocol !== 'https:') return false;
+    if (url.protocol !== "https:") return false;
     hostname = url.hostname.toLowerCase();
   } catch {
     return false;
   }
 
   return (
-    hostname === 'fcm.googleapis.com' ||
-    hostname.endsWith('.fcm.googleapis.com') ||
-    hostname === 'updates.push.services.mozilla.com' ||
-    hostname.endsWith('.push.services.mozilla.com') ||
-    hostname === 'web.push.apple.com' ||
-    hostname.endsWith('.push.apple.com')
+    hostname === "fcm.googleapis.com" ||
+    hostname.endsWith(".fcm.googleapis.com") ||
+    hostname === "updates.push.services.mozilla.com" ||
+    hostname.endsWith(".push.services.mozilla.com") ||
+    hostname === "web.push.apple.com" ||
+    hostname.endsWith(".push.apple.com")
   );
 }
 
@@ -408,7 +408,7 @@ function isAllowedPushEndpoint(endpoint: string): boolean {
  * @return {string | null} The string, or null when invalid.
  */
 function readString(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null;
+  return typeof value === "string" && value.length > 0 ? value : null;
 }
 
 /**
@@ -417,9 +417,9 @@ function readString(value: unknown): string | null {
  * @return {Record<string, unknown> | null} The record, or null when invalid.
  */
 function asRecord(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null
-    ? (value as Record<string, unknown>)
-    : null;
+  return typeof value === "object" && value !== null ?
+    (value as Record<string, unknown>) :
+    null;
 }
 
 /**
@@ -429,6 +429,6 @@ function asRecord(value: unknown): Record<string, unknown> | null {
  */
 function readStatusCode(error: unknown): number | null {
   const errorRecord = asRecord(error);
-  const statusCode = errorRecord?.['statusCode'];
-  return typeof statusCode === 'number' ? statusCode : null;
+  const statusCode = errorRecord?.["statusCode"];
+  return typeof statusCode === "number" ? statusCode : null;
 }
