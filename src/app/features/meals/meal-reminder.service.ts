@@ -1,4 +1,17 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { SwPush } from '@angular/service-worker';
+import {
+  deleteDoc,
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
+import { v4 as uuidv4 } from 'uuid';
+import { AuthService } from '../../services/backend/auth.service';
+import { FirebaseService } from '../../services/backend/firebase.service';
+import { environment } from '../../../environments/environment';
 import { months } from '../../shared/utils/calendar';
 
 export type MealTypeForReminder = 'lunch' | 'dinner';
@@ -23,22 +36,37 @@ export type MealReminderEnableResult =
   | 'enabled'
   | 'denied'
   | 'dismissed'
-  | 'unsupported';
+  | 'unsupported'
+  | 'service-worker-unavailable'
+  | 'configuration-missing';
 
 const REMINDERS_ENABLED_STORAGE_KEY = 'famappy.meal-reminders-enabled';
+const PUSH_DEVICE_ID_STORAGE_KEY = 'famappy.push-device-id';
 
 @Injectable({ providedIn: 'root' })
 export class MealReminderService {
+  private readonly swPush = inject(SwPush);
+  private readonly authService = inject(AuthService);
+  private readonly firebaseService = inject(FirebaseService);
+
   readonly enabled = signal(
     localStorage.getItem(REMINDERS_ENABLED_STORAGE_KEY) === 'true',
   );
-  private readonly pendingNotifications = new Set<string>();
 
-  async enable(): Promise<MealReminderEnableResult> {
+  async enable(memberId: string): Promise<MealReminderEnableResult> {
     if (typeof Notification === 'undefined') {
       return 'unsupported';
     }
 
+    if (!this.swPush.isEnabled) {
+      return 'service-worker-unavailable';
+    }
+
+    if (!environment.webPushVapidPublicKey) {
+      return 'configuration-missing';
+    }
+
+    const userId = this.requireUserId();
     const permission =
       Notification.permission === 'default'
         ? await Notification.requestPermission()
@@ -48,14 +76,106 @@ export class MealReminderService {
       return permission === 'denied' ? 'denied' : 'dismissed';
     }
 
+    const subscription = await this.swPush.requestSubscription({
+      serverPublicKey: environment.webPushVapidPublicKey,
+    });
+    const serializedSubscription = subscription.toJSON();
+    const endpoint = serializedSubscription.endpoint;
+    const auth = serializedSubscription.keys?.['auth'];
+    const p256dh = serializedSubscription.keys?.['p256dh'];
+
+    if (!endpoint || !auth || !p256dh) {
+      throw new Error('The browser returned an incomplete push subscription.');
+    }
+
+    const deviceId =
+      localStorage.getItem(PUSH_DEVICE_ID_STORAGE_KEY) ?? uuidv4();
+
+    await setDoc(
+      doc(this.firebaseService.db, 'notification-devices', deviceId),
+      {
+        userId,
+        memberId,
+        subscription: { endpoint, keys: { auth, p256dh } },
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        enabled: true,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    );
+
+    localStorage.setItem(PUSH_DEVICE_ID_STORAGE_KEY, deviceId);
     localStorage.setItem(REMINDERS_ENABLED_STORAGE_KEY, 'true');
     this.enabled.set(true);
     return 'enabled';
   }
 
-  disable(): void {
+  async disable(): Promise<void> {
+    const deviceId = localStorage.getItem(PUSH_DEVICE_ID_STORAGE_KEY);
+    if (deviceId) {
+      const userId = this.requireUserId();
+      const deviceRef = doc(
+        this.firebaseService.db,
+        'notification-devices',
+        deviceId,
+      );
+      const device = await getDoc(deviceRef);
+
+      if (device.exists()) {
+        if (device.data()['userId'] !== userId) {
+          throw new Error('The push subscription belongs to another account.');
+        }
+
+        await deleteDoc(deviceRef);
+      }
+    }
+
+    if (this.swPush.isEnabled) {
+      await this.swPush.unsubscribe();
+    }
+
+    localStorage.removeItem(PUSH_DEVICE_ID_STORAGE_KEY);
     localStorage.removeItem(REMINDERS_ENABLED_STORAGE_KEY);
     this.enabled.set(false);
+  }
+
+  async updateDeviceMember(memberId: string | null): Promise<void> {
+    const deviceId = localStorage.getItem(PUSH_DEVICE_ID_STORAGE_KEY);
+    if (!deviceId) return;
+
+    const userId = this.requireUserId();
+    const deviceRef = doc(
+      this.firebaseService.db,
+      'notification-devices',
+      deviceId,
+    );
+    const device = await getDoc(deviceRef);
+
+    if (!device.exists() || device.data()['userId'] !== userId) {
+      throw new Error('The push subscription could not be found for this account.');
+    }
+
+    await updateDoc(deviceRef, {
+      memberId,
+      enabled: memberId !== null,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      updatedAt: serverTimestamp(),
+    });
+    const isEnabled = memberId !== null;
+    localStorage.setItem(
+      REMINDERS_ENABLED_STORAGE_KEY,
+      isEnabled ? 'true' : 'false',
+    );
+    this.enabled.set(isEnabled);
+  }
+
+  private requireUserId(): string {
+    const userId = this.authService.user()?.uid;
+    if (!userId) {
+      throw new Error('Sign in before enabling meal reminders.');
+    }
+
+    return userId;
   }
 
   isBannerDismissedForToday(memberId: string, date: Date): boolean {
@@ -72,52 +192,6 @@ export class MealReminderService {
     );
   }
 
-  async notifyForToday(
-    memberId: string,
-    meals: readonly MealReminderItem[],
-    now: Date = new Date(),
-  ): Promise<void> {
-    if (
-      !this.enabled() ||
-      typeof Notification === 'undefined' ||
-      Notification.permission !== 'granted'
-    ) {
-      return;
-    }
-
-    const body = formatMealReminderBody(meals);
-    if (!body) return;
-
-    const key = createMealReminderKey(memberId, now);
-    if (
-      localStorage.getItem(key) === 'sent' ||
-      this.pendingNotifications.has(key)
-    ) {
-      return;
-    }
-
-    this.pendingNotifications.add(key);
-
-    try {
-      const registration =
-        'serviceWorker' in navigator
-          ? await navigator.serviceWorker.getRegistration()
-          : undefined;
-
-      if (registration) {
-        await registration.showNotification('Meals to prepare today', {
-          body,
-          tag: key,
-        });
-      } else {
-        new Notification('Meals to prepare today', { body, tag: key });
-      }
-
-      localStorage.setItem(key, 'sent');
-    } finally {
-      this.pendingNotifications.delete(key);
-    }
-  }
 }
 
 export function formatMealReminderBody(
@@ -155,10 +229,6 @@ export function getAssignedMealsForDate(
       mealType: meal.mealType,
       recipeName: meal.mealName ?? 'Untitled recipe',
     }));
-}
-
-function createMealReminderKey(memberId: string, date: Date): string {
-  return `famappy.meal-reminder:${memberId}:${createDateKey(date)}`;
 }
 
 function createBannerDismissalKey(memberId: string): string {

@@ -113,20 +113,39 @@ export class MemberComponent {
     }
   }
 
-  toggleDeviceMemberSelection() {
+  async toggleDeviceMemberSelection() {
+    this.mealReminderMessage.set('');
     this.deviceMemberSelectionService.toggle(this.member().id);
+
+    try {
+      await this.mealReminderService.updateDeviceMember(
+        this.deviceMemberSelectionService.selectedMemberId(),
+      );
+    } catch (error) {
+      console.error('Could not update the reminder recipient:', error);
+      this.mealReminderMessage.set(
+        'Could not update the reminder recipient. Please try again.',
+      );
+    }
   }
 
   async toggleMealReminders() {
     this.mealReminderMessage.set('');
 
     if (this.mealRemindersEnabled()) {
-      this.mealReminderService.disable();
+      try {
+        await this.mealReminderService.disable();
+      } catch (error) {
+        console.error('Could not disable meal reminders:', error);
+        this.mealReminderMessage.set(
+          'Could not disable meal reminders. Please try again.',
+        );
+      }
       return;
     }
 
     try {
-      const result = await this.mealReminderService.enable();
+      const result = await this.mealReminderService.enable(this.member().id);
 
       if (result === 'denied') {
         this.mealReminderMessage.set(
@@ -139,6 +158,14 @@ export class MemberComponent {
       } else if (result === 'unsupported') {
         this.mealReminderMessage.set(
           'This browser does not support notifications.',
+        );
+      } else if (result === 'service-worker-unavailable') {
+        this.mealReminderMessage.set(
+          'Background notifications require the production app service worker; they are not available with ng serve.',
+        );
+      } else if (result === 'configuration-missing') {
+        this.mealReminderMessage.set(
+          'Push notifications are not configured yet. Add the web-push public key to the app configuration.',
         );
       }
     } catch (error) {

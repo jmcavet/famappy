@@ -74,10 +74,6 @@ button {
   }
 }
 
-.meal-reminder-error {
-  @apply fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-danger-50 px-4 py-3 text-center text-sm text-danger-700 shadow-md dark:bg-danger-900 dark:text-danger-100;
-}
-
 .cook {
   @apply bg-neutral-500 text-rose-50 dark:text-neutral-800 hover:bg-neutral-600 dark:bg-neutral-500 dark:hover:bg-neutral-600 text-xs sm:text-base px-2 py-1 min-w-10 rounded-full;
 }

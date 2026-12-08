@@ -126,7 +126,6 @@ export class HomeComponent {
   /** Declaration of local signals */
   readonly userName = this.authService.userName;
   readonly mealReminderBanner = signal<MealReminderBanner | null>(null);
-  readonly mealReminderError = signal<string | null>(null);
 
   weekDays = getWeekDays();
   currentDate = currentDate();
@@ -226,16 +225,6 @@ export class HomeComponent {
           ? null
           : { memberId, date: today, meals },
       );
-
-      void this.mealReminderService
-        .notifyForToday(memberId, meals, today)
-        .then(() => this.mealReminderError.set(null))
-        .catch((error: unknown) => {
-          console.error('Could not show today’s meal reminder:', error);
-          this.mealReminderError.set(
-            'Could not show today’s meal reminder. Check your browser notification settings.',
-          );
-        });
     });
   }
 

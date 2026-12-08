@@ -1,3 +1,7 @@
+import { TestBed } from '@angular/core/testing';
+import { SwPush } from '@angular/service-worker';
+import { AuthService } from '../../services/backend/auth.service';
+import { FirebaseService } from '../../services/backend/firebase.service';
 import {
   formatMealReminderBody,
   getAssignedMealsForDate,
@@ -76,7 +80,15 @@ describe('MealReminderService banner dismissal', () => {
 
   beforeEach(() => {
     localStorage.removeItem(storageKey);
-    service = new MealReminderService();
+    TestBed.configureTestingModule({
+      providers: [
+        MealReminderService,
+        { provide: SwPush, useValue: { isEnabled: false } },
+        { provide: AuthService, useValue: {} },
+        { provide: FirebaseService, useValue: {} },
+      ],
+    });
+    service = TestBed.inject(MealReminderService);
   });
 
   afterEach(() => {
