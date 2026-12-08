@@ -1,9 +1,11 @@
 import {
   Component,
   computed,
+  effect,
   inject,
   linkedSignal,
   Signal,
+  signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/backend/auth.service';
@@ -32,6 +34,18 @@ import { ManualEntryViewComponent } from '../meals/components/manual-entry-view/
 import { ShoppingFacade } from '../shopping/shopping.facade';
 import { ShoppingStateService } from '../shopping/state/shopping.service';
 import { MinToHourPipe } from '../../shared/pipes/mintohour.pipe';
+import { DeviceMemberSelectionService } from '../members/device-member-selection.service';
+import {
+  getAssignedMealsForDate,
+  MealReminderItem,
+  MealReminderService,
+} from '../meals/meal-reminder.service';
+
+interface MealReminderBanner {
+  memberId: string;
+  date: Date;
+  meals: MealReminderItem[];
+}
 
 @Component({
   selector: 'app-home',
@@ -73,6 +87,8 @@ export class HomeComponent {
   );
 
   private mealBackendService = inject(MealBackendService);
+  private deviceMemberSelection = inject(DeviceMemberSelectionService);
+  private mealReminderService = inject(MealReminderService);
 
   /* ════════════════════════════════
    * Domain Data Access (proxies)
@@ -109,6 +125,8 @@ export class HomeComponent {
 
   /** Declaration of local signals */
   readonly userName = this.authService.userName;
+  readonly mealReminderBanner = signal<MealReminderBanner | null>(null);
+  readonly mealReminderError = signal<string | null>(null);
 
   weekDays = getWeekDays();
   currentDate = currentDate();
@@ -138,10 +156,14 @@ export class HomeComponent {
     // Wait until the recipes and mealCategories have been loaded from the database
     if (this.dataIsLoading()) return;
 
-    const { dayOfMonth, year } = this.weekDays[0];
+    const { dayOfMonth, monthName, year } = this.weekDays[0];
     const meals = this.dbMeals().filter((meal) => {
       const weekDay = meal.weekDay;
-      return weekDay.dayOfMonth === dayOfMonth && weekDay.year === year;
+      return (
+        weekDay.dayOfMonth === dayOfMonth &&
+        weekDay.monthName === monthName &&
+        weekDay.year === year
+      );
     });
 
     const dayMeals = meals.map((meal) => {
@@ -151,6 +173,7 @@ export class HomeComponent {
 
       return {
         id: meal.id,
+        weekDay: meal.weekDay,
         mealType: meal.mealType,
         cookId: meal.cookId,
         mealName: meal.manualRecipe?.name ?? recipe?.title,
@@ -170,6 +193,62 @@ export class HomeComponent {
 
     return dayMealsSorted;
   });
+
+  constructor() {
+    effect(() => {
+      if (this.dataIsLoading()) return;
+
+      const memberId = this.deviceMemberSelection.selectedMemberId();
+      const dayMeals = this.dayMeals();
+      if (
+        !this.user() ||
+        !memberId ||
+        !dayMeals ||
+        !this.mealReminderService.enabled()
+      ) {
+        this.mealReminderBanner.set(null);
+        return;
+      }
+
+      const today = new Date();
+      const meals: MealReminderItem[] = getAssignedMealsForDate(
+        dayMeals,
+        memberId,
+        today,
+      );
+      if (meals.length === 0) {
+        this.mealReminderBanner.set(null);
+        return;
+      }
+
+      this.mealReminderBanner.set(
+        this.mealReminderService.isBannerDismissedForToday(memberId, today)
+          ? null
+          : { memberId, date: today, meals },
+      );
+
+      void this.mealReminderService
+        .notifyForToday(memberId, meals, today)
+        .then(() => this.mealReminderError.set(null))
+        .catch((error: unknown) => {
+          console.error('Could not show today’s meal reminder:', error);
+          this.mealReminderError.set(
+            'Could not show today’s meal reminder. Check your browser notification settings.',
+          );
+        });
+    });
+  }
+
+  dismissMealReminderBanner() {
+    const banner = this.mealReminderBanner();
+    if (!banner) return;
+
+    this.mealReminderService.dismissBannerForToday(
+      banner.memberId,
+      banner.date,
+    );
+    this.mealReminderBanner.set(null);
+  }
 
   private getRecipeNamebyId(recipeId: string) {
     return this.dbRecipes().find((recipe) => recipe.id === recipeId)?.title;

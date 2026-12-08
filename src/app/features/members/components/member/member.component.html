@@ -16,6 +16,31 @@
         This is me
       }
     </button>
+    @if (isSelectedForThisDevice()) {
+      <div class="device-reminder-control">
+        <button
+          type="button"
+          class="device-reminder-toggle"
+          [attr.aria-pressed]="mealRemindersEnabled()"
+          (click)="toggleMealReminders()"
+        >
+          {{
+            mealRemindersEnabled()
+              ? "Disable meal reminders"
+              : "Enable meal reminders"
+          }}
+        </button>
+        <p class="device-reminder-help">
+          When enabled, Famappy will notify you when you open Meals if you have
+          recipes assigned for today.
+        </p>
+        @if (mealReminderMessage()) {
+          <p class="device-reminder-message" role="status">
+            {{ mealReminderMessage() }}
+          </p>
+        }
+      </div>
+    }
   }
   <form [formGroup]="memberForm">
     <div class="form-el-container">
