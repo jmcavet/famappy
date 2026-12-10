@@ -79,8 +79,7 @@ export class FilterIngredientsComponent {
     this.filter.set('');
   }
 
-  /** Compute the ingredients filtered, whenever the following signals change:
-   * ingredients, ingredientCategories, ingredientCategorySelected, filterSelected, isAscending */
+  /** Ingredients available in recipes, enriched with their category names. */
   ingredientsFiltered = computed(() => {
     const availableRecipesIngredientIds = [
       ...new Set(
@@ -95,24 +94,14 @@ export class FilterIngredientsComponent {
     );
 
     const categories = this.ingredientCategories();
-    const categorySelected =
-      this.ingredientCategoryService.ingredientCategorySelected();
 
     if (!ingredients.length || !categories.length) return [];
 
-    const ingredientsWithCategoryName = ingredients.map((ingredient) => {
+    return ingredients.map((ingredient) => {
       const categoryName =
         categories.find((t) => t.id === ingredient.categoryId)?.name ?? '';
       return { ...ingredient, categoryName };
     });
-
-    let filtered = categorySelected
-      ? ingredientsWithCategoryName.filter(
-          (ingredient) => ingredient.categoryId === categorySelected.id,
-        )
-      : ingredientsWithCategoryName;
-
-    return filtered;
   });
 
   readonly sortedIngredients = computed(() => {
