@@ -2,6 +2,18 @@
   @apply h-full min-w-0;
 }
 
+.category-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 0.5rem;
+  row-gap: 1rem;
+  max-width: 100%;
+  max-height: 9rem;
+  padding: 0.75rem 0.5rem 0.25rem 0;
+  overflow: auto;
+}
+
 .input-wrapper {
   @apply w-full relative;
 }

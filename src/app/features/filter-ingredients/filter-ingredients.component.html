@@ -22,18 +22,25 @@
           </app-row>
 
           <div
-            class="overflow-x-auto overflow-y-hidden flex gap-4 snap-x snap-mandatory scroll-smooth"
+            class="category-list"
+            role="group"
+            aria-label="Ingredient categories"
+            tabindex="0"
           >
-            <app-segmented-control
-              [fullWidth]="false"
-              size="sm"
-              [hasBadge]="true"
-              [badgeValues]="badgeValues()"
-              [options]="availableCategoriesNames()"
-              [selectedInput]="ingredientCategoryNameSelected()"
-              (selectionChange)="toggleIngredientCategory($event)"
-            >
-            </app-segmented-control>
+            @for (
+              categoryName of availableCategoriesNames();
+              track categoryName;
+              let i = $index
+            ) {
+              <app-chip
+                size="sm"
+                [selected]="ingredientCategoryNameSelected() === categoryName"
+                [badgeCount]="badgeValues()[i]"
+                badgeColor="secondary"
+                (toggle)="toggleIngredientCategory(categoryName)"
+                >{{ categoryName }}</app-chip
+              >
+            }
           </div>
         </app-stack></div
     ></app-header-shell>
