@@ -22,10 +22,10 @@ import { StackComponent } from '../../shared/layout/primitives/stack.component';
 import { SectionComponent } from '../../shared/layout/primitives/section.component';
 import { PageLayoutComponent } from '../../shared/layout/primitives/page-layout.component';
 import { HeaderShellComponent } from '../../shared/layout/shell/header-shell.component';
-import { SegmentedControlComponent } from '../../shared/ui/segmented-control/segmented-control.component';
 import { LoadingComponent } from '../../shared/layout/overlays/loading/loading.component';
 import { RowComponent } from '../../shared/layout/primitives/row.component';
 import { InlineComponent } from '../../shared/layout/primitives/inline.component';
+import { ChipComponent } from '../../shared/ui/chip/chip.component';
 
 @Component({
   selector: 'app-filter-ingredients',
@@ -39,8 +39,8 @@ import { InlineComponent } from '../../shared/layout/primitives/inline.component
     RowComponent,
     InlineComponent,
     SectionComponent,
-    SegmentedControlComponent,
     LoadingComponent,
+    ChipComponent,
   ],
   templateUrl: './filter-ingredients.component.html',
   styleUrl: './filter-ingredients.component.css',
