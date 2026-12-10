@@ -107,13 +107,23 @@
               <p class="font-semibold">Ingredients</p>
             </app-inline>
 
-            <button (click)="navigateToFilterIngredients()">
-              <i class="fa-solid fa-plus fa-xl"></i>
+            <button
+              type="button"
+              aria-label="Add ingredients"
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:bg-primary-500 dark:hover:bg-primary-400 dark:focus-visible:outline-primary-400"
+              (click)="navigateToFilterIngredients()"
+            >
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
             </button>
 
             @if (ingredientsNamesSelected().length > 0) {
-              <button (click)="resetFilterIngredientIds()">
-                <i class="fa-solid fa-eraser fa-xl"></i>
+              <button
+                type="button"
+                aria-label="Clear selected ingredients"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger-50 text-danger shadow-sm hover:bg-danger-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger dark:bg-danger-900 dark:text-danger-400 dark:hover:bg-danger-800 dark:focus-visible:outline-danger-400"
+                (click)="resetFilterIngredientIds()"
+              >
+                <i class="fa-solid fa-eraser" aria-hidden="true"></i>
               </button>
             }
           </app-inline>
