@@ -1,25 +1,28 @@
 <div class="h-full layout-hcf">
   <app-header-shell
-    ><div class="inset-md">
+    ><div class="inset-sm">
       <app-stepper [navStep]="3" /></div
   ></app-header-shell>
   <app-page-layout maxSize="lg">
     <app-section inset="lg">
-      <app-stack variant="section">
+      <app-stack>
         <app-row>
           <h2 class="font-roboto text-title">Selection method</h2>
         </app-row>
         <div
-          class="overflow-x-auto overflow-y-hidden flex gap-4 snap-x snap-mandatory scroll-smooth"
+          class="meal-type-list"
+          role="group"
+          aria-label="Meal types"
+          tabindex="0"
         >
-          <app-segmented-control
-            [fullWidth]="false"
-            size="sm"
-            [options]="this.categoriesNames()"
-            [selectedInput]="mealCategoryNameSelected()"
-            (selectionChange)="toggleMealCategory($event)"
-          >
-          </app-segmented-control>
+          @for (categoryName of categoriesNames(); track categoryName) {
+            <app-chip
+              size="sm"
+              [selected]="mealCategoryNameSelected() === categoryName"
+              (toggle)="toggleMealCategory(categoryName)"
+              >{{ categoryName }}</app-chip
+            >
+          }
         </div>
 
         <app-inline>
@@ -55,7 +58,7 @@
     </app-section>
 
     <app-section>
-      <app-stack variant="section">
+      <app-stack>
         <div (click)="toggleShowIngredientCategories()">
           <app-row>
             <h2 class="text-title font-roboto">Ingredient Categories</h2>
