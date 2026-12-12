@@ -19,23 +19,21 @@
         <div
           class="category-list-scroll inset-x-md inset-y-md min-w-0 overflow-x-hidden overflow-y-auto"
         >
-          <app-inline class="w-full" gap="sm" [wrap]="true">
-            @for (
-              ingredientCategory of ingredientCategories();
-              track ingredientCategory.id
-            ) {
-              <app-chip
-                size="sm"
-                [selected]="categoryIdSelected() === ingredientCategory.id"
-                [badgeCount]="
-                  selectedIngredientCountForCategory(ingredientCategory.id)
-                "
-                badgeColor="secondary"
-                (toggle)="toggleSelection(ingredientCategory)"
-                >{{ ingredientCategory.name }}</app-chip
-              >
-            }
-          </app-inline>
+          @for (
+            ingredientCategory of ingredientCategories();
+            track ingredientCategory.id
+          ) {
+            <app-chip
+              size="sm"
+              [selected]="categoryIdSelected() === ingredientCategory.id"
+              [badgeCount]="
+                selectedIngredientCountForCategory(ingredientCategory.id)
+              "
+              badgeColor="secondary"
+              (toggle)="toggleSelection(ingredientCategory)"
+              >{{ ingredientCategory.name }}</app-chip
+            >
+          }
         </div>
       </app-stack>
     </div>
