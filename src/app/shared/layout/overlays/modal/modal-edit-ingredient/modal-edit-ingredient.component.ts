@@ -27,7 +27,7 @@ export class ModalEditIngredientComponent {
   @Input() ingredient!: IngredientDocInBackend;
   @Input() existingItems: string[] = [];
   @Input() title = 'Edit ingredient';
-  @Input() btnConfirmText = 'Apply';
+  @Input() btnConfirmText = 'Update';
   @Input() btnConfirmColor: 'primary' | 'secondary' | 'danger' = 'primary';
 
   name = '';
@@ -44,6 +44,15 @@ export class ModalEditIngredientComponent {
     this.measure = this.ingredient.measure;
     this.unit = this.ingredient.unit || null;
     this.isFavorite.set(this.ingredient.isFavorite);
+  }
+
+  get hasChanges(): boolean {
+    return (
+      this.name.trim() !== this.ingredient.name.trim() ||
+      this.measure !== this.ingredient.measure ||
+      this.unit !== (this.ingredient.unit || null) ||
+      this.isFavorite() !== this.ingredient.isFavorite
+    );
   }
 
   onInputChange(value: string): void {
@@ -76,6 +85,7 @@ export class ModalEditIngredientComponent {
   onConfirm(): void {
     const name = this.name.trim();
     if (
+      !this.hasChanges ||
       this.invalidMessage ||
       !name ||
       this.measure === null ||

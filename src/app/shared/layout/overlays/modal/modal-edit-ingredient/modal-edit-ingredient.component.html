@@ -86,7 +86,11 @@
         size="md"
         (clicked)="onConfirm()"
         [disabled]="
-          !!invalidMessage || !name.trim() || measure === null || measure < 0
+          !hasChanges ||
+          !!invalidMessage ||
+          !name.trim() ||
+          measure === null ||
+          measure < 0
         "
         >{{ btnConfirmText }}</app-button
       >

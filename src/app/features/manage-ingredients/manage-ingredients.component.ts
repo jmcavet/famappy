@@ -85,7 +85,7 @@ export class ManageIngredientsComponent {
       ModalEditIngredientComponent,
       {
         title: 'Update ingredient',
-        btnConfirmText: 'Apply',
+        btnConfirmText: 'Update',
         btnConfirmColor: 'primary',
         existingItems: this.ingredientsFiltered()
           .filter((item) => item.id !== ingredient.id)
