@@ -185,14 +185,14 @@ export class ModalShoppingFavoritesFacade {
 
   constructor() {
     effect(() => {
-      console.log(
-        'categoryIdsWithFavoriteIngredients: ',
-        this.categoryIdsWithFavoriteIngredients(),
-      );
-      if (this.categoryIdsWithFavoriteIngredients().length > 0) {
-        this.categoryIdSelected.set(
-          this.categoryIdsWithFavoriteIngredients()[0],
-        );
+      const categories = this.ingredientCategories();
+      const selectedCategoryId = this.categoryIdSelected();
+
+      if (
+        categories.length > 0 &&
+        !categories.some((category) => category.id === selectedCategoryId)
+      ) {
+        this.categoryIdSelected.set(categories[0].id);
       }
     });
   }

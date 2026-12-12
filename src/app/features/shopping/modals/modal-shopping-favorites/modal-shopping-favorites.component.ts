@@ -3,7 +3,6 @@ import { ButtonComponent } from '../../../../shared/ui/button/button.component';
 import { RowComponent } from '../../../../shared/layout/primitives/row.component';
 import { ModalShoppingFavoritesFacade } from './modal-shopping-favorites.facade';
 import { StackComponent } from '../../../../shared/layout/primitives/stack.component';
-import { InlineComponent } from '../../../../shared/layout/primitives/inline.component';
 import { ChipComponent } from '../../../../shared/ui/chip/chip.component';
 import {
   IngredientCategoryDocInBackend,
@@ -24,7 +23,6 @@ export interface ModalShoppingFavoritesContext {
     RowComponent,
     StackComponent,
     SectionComponent,
-    InlineComponent,
     ChipComponent,
     MeasureControlComponent,
   ],
