@@ -1,3 +1,16 @@
+.meal-type-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 0.5rem;
+  row-gap: 1rem;
+  max-width: 100%;
+  max-height: 6rem;
+  padding: 0.75rem 0.5rem 0.25rem 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .recipe-item {
   @apply w-full rounded-lg transform transition-all duration-200;
 }

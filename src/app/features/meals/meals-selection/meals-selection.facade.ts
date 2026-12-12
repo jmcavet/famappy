@@ -230,9 +230,9 @@ export class MealSelectionFacade {
       (recipe) => recipe.mealCategoryId,
     );
 
-    return this.mealCategoriesSelected().filter((cat) =>
-      mealCategoriesIdsByFilteredRecipes.includes(cat.id),
-    );
+    return this.mealCategoriesSelected()
+      .filter((cat) => mealCategoriesIdsByFilteredRecipes.includes(cat.id))
+      .sort((a, b) => a.name.localeCompare(b.name));
   });
 
   readonly categoriesNames = computed(() =>
