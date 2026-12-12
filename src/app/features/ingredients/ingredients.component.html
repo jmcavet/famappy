@@ -32,25 +32,26 @@
             }
           </div>
           <div
-            class="min-w-0 overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth"
+            class="ingredient-category-list"
+            role="group"
+            aria-label="Ingredient categories"
+            tabindex="0"
           >
-            <app-inline>
-              @for (
-                ingredientCategoryName of ingredientCategoriesNames();
-                track ingredientCategoryName
-              ) {
-                <app-chip
-                  size="sm"
-                  [selected]="
-                    ingredientCategoryNameSelected() === ingredientCategoryName
-                  "
-                  (toggle)="
-                    selectIngredientCategoryName(ingredientCategoryName)
-                  "
-                  >{{ ingredientCategoryName }}</app-chip
-                >
-              }
-            </app-inline>
+            @for (
+              ingredientCategoryName of ingredientCategoriesNames();
+              track ingredientCategoryName
+            ) {
+              <app-chip
+                size="sm"
+                [selected]="
+                  ingredientCategoryNameSelected() === ingredientCategoryName
+                "
+                (toggle)="
+                  selectIngredientCategoryName(ingredientCategoryName)
+                "
+                >{{ ingredientCategoryName }}</app-chip
+              >
+            }
           </div>
         </app-stack>
       </div></app-header-shell

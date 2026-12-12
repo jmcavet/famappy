@@ -1,3 +1,24 @@
+.ingredient-category-list {
+  --category-chip-row-height: 2rem;
+  --category-row-gap: 0.5rem;
+  --category-list-padding-y: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--category-row-gap);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  max-height: calc(
+    (3 * var(--category-chip-row-height)) + (2 * var(--category-row-gap)) +
+      (2 * var(--category-list-padding-y))
+  );
+  padding: var(--category-list-padding-y) 0.5rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 .icon-search {
   @apply absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-600;
 }
