@@ -1,6 +1,13 @@
-import { Component, ElementRef, inject, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { IngredientsFacade } from './ingredients.facade';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
 import { ChipComponent } from '../../shared/ui/chip/chip.component';
@@ -11,6 +18,10 @@ import { SectionComponent } from '../../shared/layout/primitives/section.compone
 import { StackComponent } from '../../shared/layout/primitives/stack.component';
 import { RowComponent } from '../../shared/layout/primitives/row.component';
 import { InlineComponent } from '../../shared/layout/primitives/inline.component';
+import { ModalService } from '../../shared/layout/overlays/modal/modal.service';
+import { ModalEditIngredientComponent } from '../../shared/layout/overlays/modal/modal-edit-ingredient/modal-edit-ingredient.component';
+import { ModalConfirmComponent } from '../../shared/layout/overlays/modal/modal-confirm/modal-confirm.component';
+import { IngredientDocInBackend } from '../../models/ingredient.model';
 
 @Component({
   selector: 'app-ingredients',
@@ -34,7 +45,18 @@ import { InlineComponent } from '../../shared/layout/primitives/inline.component
 })
 export class IngredientsComponent {
   private facade = inject(IngredientsFacade);
+  private modalService = inject(ModalService);
+  private route = inject(ActivatedRoute);
+  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
+    initialValue: this.route.snapshot.queryParamMap,
+  });
 
+  readonly isSelectionMode = computed(
+    () => this.queryParamMap().get('mode') === 'select',
+  );
+  readonly pageTitle = computed(() =>
+    this.isSelectionMode() ? 'Select Ingredient' : 'Ingredients',
+  );
   inputText = this.facade.inputText;
   pageIsLoading = this.facade.pageIsLoading;
   ingredientsFiltered = this.facade.ingredientsFiltered;
@@ -51,5 +73,48 @@ export class IngredientsComponent {
 
   selectIngredient(ingredientId: string) {
     this.facade.selectIngredient(ingredientId);
+  }
+
+  openUpdateModal(ingredient: IngredientDocInBackend) {
+    this.modalService.open(
+      ModalEditIngredientComponent,
+      {
+        title: 'Update ingredient',
+        btnConfirmText: 'Update',
+        btnConfirmColor: 'primary',
+        existingItems: this.facade
+          .dbIngredients()
+          .filter((item) => item.id !== ingredient.id)
+          .map((item) => item.name),
+        ingredient,
+      },
+      {
+        onConfirm: (changes: {
+          name: string;
+          measure: number;
+          unit: string;
+          isFavorite: boolean;
+        }) => {
+          this.facade.updateIngredient({ ...ingredient, ...changes });
+        },
+      },
+    );
+  }
+
+  openDeleteModal(event: MouseEvent, ingredient: IngredientDocInBackend) {
+    event.stopPropagation();
+
+    this.modalService.open(
+      ModalConfirmComponent,
+      {
+        title: 'Delete confirmation',
+        message: `Do you really want to remove '${ingredient.name}'?`,
+        btnConfirmText: 'Delete',
+        btnConfirmColor: 'danger',
+      },
+      {
+        onConfirm: () => this.facade.deleteIngredient(ingredient.id),
+      },
+    );
   }
 }
