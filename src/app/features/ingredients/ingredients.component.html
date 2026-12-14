@@ -179,10 +179,18 @@
     </app-page-layout>
 
     <div class="inset-md">
-      <app-button [fullWidth]="true" routerLink="/manage-ingredients">
+      <app-button
+        [fullWidth]="true"
+        [disabled]="!selectedIngredientCategory()"
+        (clicked)="openAddIngredientModal()"
+      >
         <app-inline>
-          <i class="fa-solid fa-plus text-xl"></i
-          ><span>Create new ingredient</span>
+          <i class="fa-solid fa-plus text-xl"></i>
+          @if (selectedIngredientCategory(); as category) {
+            <span>Add ingredient to {{ category.name }}</span>
+          } @else {
+            <span>Select a category first</span>
+          }
         </app-inline>
       </app-button>
     </div>

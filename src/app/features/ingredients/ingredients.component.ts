@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IngredientsFacade } from './ingredients.facade';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
@@ -21,13 +21,13 @@ import { InlineComponent } from '../../shared/layout/primitives/inline.component
 import { ModalService } from '../../shared/layout/overlays/modal/modal.service';
 import { ModalEditIngredientComponent } from '../../shared/layout/overlays/modal/modal-edit-ingredient/modal-edit-ingredient.component';
 import { ModalConfirmComponent } from '../../shared/layout/overlays/modal/modal-confirm/modal-confirm.component';
+import { ModalAddIngredientComponent } from '../../shared/layout/overlays/modal/modal-add-ingredient/modal-add-ingredient.component';
 import { IngredientDocInBackend } from '../../models/ingredient.model';
 
 @Component({
   selector: 'app-ingredients',
   imports: [
     FormsModule,
-    RouterLink,
     ButtonComponent,
     ChipComponent,
     HeaderShellComponent,
@@ -63,6 +63,7 @@ export class IngredientsComponent {
   ingredientsFiltered = this.facade.ingredientsFiltered;
   ingredientCategoriesNames = this.facade.ingredientCategoriesNames;
   ingredientCategoryNameSelected = this.facade.ingredientCategoryNameSelected;
+  selectedIngredientCategory = this.facade.selectedIngredientCategory;
 
   private actionMenuTrigger: HTMLButtonElement | null = null;
 
@@ -104,6 +105,37 @@ export class IngredientsComponent {
 
   selectIngredient(ingredientId: string) {
     this.facade.selectIngredient(ingredientId);
+  }
+
+  openAddIngredientModal() {
+    const category = this.selectedIngredientCategory();
+    if (!category) return;
+
+    this.modalService.open(
+      ModalAddIngredientComponent,
+      {
+        title: 'Enter a new ingredient',
+        btnConfirmText: 'Create',
+        btnConfirmColor: 'primary',
+        existingItems: this.facade.dbIngredients().map((item) => item.name),
+      },
+      {
+        onConfirm: (ingredient: {
+          name: string;
+          measure: number;
+          unit: string | null;
+          favorite: boolean;
+        }) => {
+          this.facade.addIngredient(
+            category.id,
+            ingredient.name,
+            ingredient.measure,
+            ingredient.unit ?? '',
+            ingredient.favorite,
+          );
+        },
+      },
+    );
   }
 
   openUpdateModal(ingredient: IngredientDocInBackend) {
