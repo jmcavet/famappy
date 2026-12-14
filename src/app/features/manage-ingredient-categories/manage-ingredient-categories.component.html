@@ -38,8 +38,8 @@
             class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-sm gap-y-lg"
           >
             @for (
-              ingredientCategory of dbIngredientCategories();
-              track $index
+              ingredientCategory of ingredientCategoriesSorted();
+              track ingredientCategory.id
             ) {
               <div
                 class="col-span-full grid [grid-template-columns:subgrid] items-center rounded inset-inline-sm surface-2"

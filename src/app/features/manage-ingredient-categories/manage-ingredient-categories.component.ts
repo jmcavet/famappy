@@ -36,6 +36,7 @@ export class ManageIngredientCategoriesComponent {
 
   /** Declaration of signals communicating with firestore */
   readonly dbIngredientCategories = this.facade.dbIngredientCategories;
+  readonly ingredientCategoriesSorted = this.facade.ingredientCategoriesSorted;
   readonly pageIsLoading = this.facade.pageIsLoading;
 
   openAddModal(event: MouseEvent) {

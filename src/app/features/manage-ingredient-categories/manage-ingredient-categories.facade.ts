@@ -39,6 +39,12 @@ export class ManageIngredientCategoriesFacade {
    * Local derived state
    * ================================ */
   /** Public signals */
+  readonly ingredientCategoriesSorted = computed(() =>
+    [...this.dbIngredientCategories()].sort((first, second) =>
+      first.name.localeCompare(second.name),
+    ),
+  );
+
   readonly pageIsLoading = computed(() => {
     return (
       this.ingredientCategoriesLoading() ||
