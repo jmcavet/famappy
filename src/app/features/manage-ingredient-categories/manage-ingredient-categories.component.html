@@ -10,9 +10,17 @@
           <app-row>
             <div class="relative w-full">
               <div class="absolute">
-                <app-button variant="ghost" size="sm" (clicked)="goBack()"
-                  ><i class="fa-solid fa-arrow-left-long text-xl"></i
-                ></app-button>
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  routerLink="/ingredients"
+                >
+                  <i
+                    class="fa-solid fa-arrow-left-long text-xl"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="sr-only">Back to Ingredients</span>
+                </app-button>
               </div>
               <h1 class="text-headline font-roboto text-center">
                 Manage ingredient categories
@@ -65,13 +73,10 @@
     </app-page-layout>
 
     <div class="inset-md">
-      <app-button
-        [fullWidth]="true"
-        (clicked)="openAddModal($event)"
-      >
+      <app-button [fullWidth]="true" (clicked)="openAddModal($event)">
         <app-inline gap="sm">
           <i class="fa-solid fa-plus text-xl"></i>
-          <span>Add a new category</span>
+          <span>Add category</span>
         </app-inline>
       </app-button>
     </div>
