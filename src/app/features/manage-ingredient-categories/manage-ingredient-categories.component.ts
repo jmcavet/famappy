@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ManageIngredientCategoriesFacade } from './manage-ingredient-categories.facade';
@@ -38,16 +38,49 @@ export class ManageIngredientCategoriesComponent {
   readonly dbIngredientCategories = this.facade.dbIngredientCategories;
   readonly ingredientCategoriesSorted = this.facade.ingredientCategoriesSorted;
   readonly pageIsLoading = this.facade.pageIsLoading;
+  readonly openActionMenuCategoryId = signal<string | null>(null);
+
+  private actionMenuTrigger: HTMLButtonElement | null = null;
 
   openAddModal(event: MouseEvent) {
     this.facade.openAddModal(event);
   }
 
+  toggleActionMenu(event: MouseEvent, categoryId: string) {
+    event.stopPropagation();
+
+    if (this.openActionMenuCategoryId() === categoryId) {
+      this.closeActionMenu();
+      return;
+    }
+
+    this.openActionMenuCategoryId.set(categoryId);
+    this.actionMenuTrigger =
+      event.currentTarget instanceof HTMLButtonElement
+        ? event.currentTarget
+        : null;
+  }
+
+  @HostListener('document:click')
+  closeActionMenu() {
+    this.openActionMenuCategoryId.set(null);
+    this.actionMenuTrigger = null;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeActionMenuOnEscape() {
+    const trigger = this.actionMenuTrigger;
+    this.closeActionMenu();
+    trigger?.focus();
+  }
+
   openUpdateModal(event: MouseEvent, ingredientCategory: any) {
+    this.closeActionMenu();
     this.facade.openUpdateModal(event, ingredientCategory);
   }
 
   openDeleteModal(event: MouseEvent, ingredientCategoryId: string) {
+    this.closeActionMenu();
     this.facade.openDeleteModal(event, ingredientCategoryId);
   }
 }
