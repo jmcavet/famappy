@@ -1,9 +1,9 @@
 import {
   Component,
   computed,
-  ElementRef,
+  HostListener,
   inject,
-  ViewChild,
+  signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -57,11 +57,42 @@ export class IngredientsComponent {
   readonly pageTitle = computed(() =>
     this.isSelectionMode() ? 'Select Ingredient' : 'Ingredients',
   );
+  readonly openActionMenuIngredientId = signal<string | null>(null);
   inputText = this.facade.inputText;
   pageIsLoading = this.facade.pageIsLoading;
   ingredientsFiltered = this.facade.ingredientsFiltered;
   ingredientCategoriesNames = this.facade.ingredientCategoriesNames;
   ingredientCategoryNameSelected = this.facade.ingredientCategoryNameSelected;
+
+  private actionMenuTrigger: HTMLButtonElement | null = null;
+
+  toggleActionMenu(event: MouseEvent, ingredientId: string) {
+    event.stopPropagation();
+
+    if (this.openActionMenuIngredientId() === ingredientId) {
+      this.closeActionMenu();
+      return;
+    }
+
+    this.openActionMenuIngredientId.set(ingredientId);
+    this.actionMenuTrigger =
+      event.currentTarget instanceof HTMLButtonElement
+        ? event.currentTarget
+        : null;
+  }
+
+  @HostListener('document:click')
+  closeActionMenu() {
+    this.openActionMenuIngredientId.set(null);
+    this.actionMenuTrigger = null;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeActionMenuOnEscape() {
+    const trigger = this.actionMenuTrigger;
+    this.closeActionMenu();
+    trigger?.focus();
+  }
 
   onResetInput() {
     this.facade.resetInput();
@@ -76,6 +107,7 @@ export class IngredientsComponent {
   }
 
   openUpdateModal(ingredient: IngredientDocInBackend) {
+    this.closeActionMenu();
     this.modalService.open(
       ModalEditIngredientComponent,
       {
@@ -101,9 +133,8 @@ export class IngredientsComponent {
     );
   }
 
-  openDeleteModal(event: MouseEvent, ingredient: IngredientDocInBackend) {
-    event.stopPropagation();
-
+  openDeleteModal(ingredient: IngredientDocInBackend) {
+    this.closeActionMenu();
     this.modalService.open(
       ModalConfirmComponent,
       {

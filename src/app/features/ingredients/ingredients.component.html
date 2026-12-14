@@ -46,9 +46,7 @@
                 [selected]="
                   ingredientCategoryNameSelected() === ingredientCategoryName
                 "
-                (toggle)="
-                  selectIngredientCategoryName(ingredientCategoryName)
-                "
+                (toggle)="selectIngredientCategoryName(ingredientCategoryName)"
                 >{{ ingredientCategoryName }}</app-chip
               >
             }
@@ -59,10 +57,7 @@
     <app-page-layout>
       <app-section>
         <app-stack variant="default">
-          @for (
-            ingredient of ingredientsFiltered();
-            track ingredient.id
-          ) {
+          @for (ingredient of ingredientsFiltered(); track ingredient.id) {
             @if (isSelectionMode()) {
               <button
                 type="button"
@@ -83,7 +78,7 @@
                       ></i>
                     }
                     <span class="sr-only">{{
-                      ingredient.isFavorite ? 'Favorite' : 'Not favorite'
+                      ingredient.isFavorite ? "Favorite" : "Not favorite"
                     }}</span>
                     <span class="min-w-0 break-words">{{
                       ingredient.name
@@ -97,7 +92,7 @@
               </button>
             } @else {
               <div
-                class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-sm rounded inset-x-xs inset-y-sm surface-2"
+                class="grid grid-cols-[minmax(0,1fr)_auto] items-center rounded inset-x-xs inset-y-sm surface-2"
               >
                 <app-inline gap="xs" class="min-w-0">
                   <app-inline gap="sm" class="min-w-0 flex-1">
@@ -113,7 +108,7 @@
                       ></i>
                     }
                     <span class="sr-only">{{
-                      ingredient.isFavorite ? 'Favorite' : 'Not favorite'
+                      ingredient.isFavorite ? "Favorite" : "Not favorite"
                     }}</span>
                     <span class="min-w-0 break-words">{{
                       ingredient.name
@@ -124,31 +119,58 @@
                     <span>{{ ingredient.unit }}</span>
                   </app-inline>
                 </app-inline>
-                <app-inline gap="xs" class="shrink-0">
-                  <app-button
-                    variant="ghost"
-                    size="sm"
-                    (clicked)="openUpdateModal(ingredient)"
+                <div class="relative shrink-0">
+                  <button
+                    type="button"
+                    (click)="toggleActionMenu($event, ingredient.id)"
+                    [attr.aria-label]="'Actions for ' + ingredient.name"
+                    [attr.aria-expanded]="
+                      openActionMenuIngredientId() === ingredient.id
+                    "
+                    [attr.aria-controls]="
+                      openActionMenuIngredientId() === ingredient.id
+                        ? 'ingredient-actions-' + ingredient.id
+                        : null
+                    "
+                    class="flex h-10 w-8 items-center justify-center rounded-full px-0 color-text-muted hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-800"
                   >
                     <i
-                      class="fa-regular fa-pen-to-square text-xl"
+                      class="fa-solid fa-ellipsis-vertical"
                       aria-hidden="true"
                     ></i>
-                    <span class="sr-only">Edit {{ ingredient.name }}</span>
-                  </app-button>
-                  <app-button
-                    variant="ghost"
-                    size="sm"
-                    color="danger"
-                    (clicked)="openDeleteModal($event, ingredient)"
-                  >
-                    <i
-                      class="fa-regular fa-trash-can text-xl"
-                      aria-hidden="true"
-                    ></i>
-                    <span class="sr-only">Delete {{ ingredient.name }}</span>
-                  </app-button>
-                </app-inline>
+                  </button>
+                  @if (openActionMenuIngredientId() === ingredient.id) {
+                    <div
+                      [id]="'ingredient-actions-' + ingredient.id"
+                      role="group"
+                      [attr.aria-label]="'Actions for ' + ingredient.name"
+                      class="absolute right-0 top-full z-30 mt-1 min-w-36 rounded-lg surface-3 p-1 shadow-lg"
+                    >
+                      <button
+                        type="button"
+                        (click)="openUpdateModal(ingredient)"
+                        class="flex w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-700"
+                      >
+                        <i
+                          class="fa-regular fa-pen-to-square"
+                          aria-hidden="true"
+                        ></i>
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="openDeleteModal(ingredient)"
+                        class="flex w-full items-center gap-3 rounded px-3 py-2 text-left color-text-danger hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-700"
+                      >
+                        <i
+                          class="fa-regular fa-trash-can"
+                          aria-hidden="true"
+                        ></i>
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  }
+                </div>
               </div>
             }
           }
