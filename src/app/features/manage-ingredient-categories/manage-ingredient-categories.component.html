@@ -10,9 +10,17 @@
           <app-row>
             <div class="relative w-full">
               <div class="absolute">
-                <app-button variant="ghost" size="sm" (clicked)="goBack()"
-                  ><i class="fa-solid fa-arrow-left-long text-xl"></i
-                ></app-button>
+                <app-button
+                  variant="ghost"
+                  size="sm"
+                  routerLink="/ingredients"
+                >
+                  <i
+                    class="fa-solid fa-arrow-left-long text-xl"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="sr-only">Back to Ingredients</span>
+                </app-button>
               </div>
               <h1 class="text-headline font-roboto text-center">
                 Manage ingredient categories
@@ -30,32 +38,76 @@
             class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-sm gap-y-lg"
           >
             @for (
-              ingredientCategory of dbIngredientCategories();
-              track $index
+              ingredientCategory of ingredientCategoriesSorted();
+              track ingredientCategory.id
             ) {
               <div
-                class="col-span-full grid [grid-template-columns:subgrid] items-center rounded inset-inline-sm surface-2"
+                class="col-span-full grid [grid-template-columns:subgrid] items-center rounded inset-inline-sm py-[3px] md:py-1 surface-2"
               >
                 <span class="min-w-0 break-words">{{
                   ingredientCategory.name
                 }}</span>
-                <div class="justify-self-end">
-                  <app-inline gap="xs">
-                    <app-button
-                      variant="ghost"
-                      size="sm"
-                      (clicked)="openUpdateModal($event, ingredientCategory)"
-                      ><i class="fa-regular fa-pen-to-square text-xl"></i
-                    ></app-button>
-
-                    <app-button
-                      variant="ghost"
-                      size="sm"
-                      color="danger"
-                      (clicked)="openDeleteModal($event, ingredientCategory.id)"
-                      ><i class="fa-regular fa-trash-can text-xl"></i
-                    ></app-button>
-                  </app-inline>
+                <div class="relative justify-self-end">
+                  <button
+                    type="button"
+                    (click)="toggleActionMenu($event, ingredientCategory.id)"
+                    [attr.aria-label]="
+                      'Actions for ' + ingredientCategory.name
+                    "
+                    [attr.aria-expanded]="
+                      openActionMenuCategoryId() === ingredientCategory.id
+                    "
+                    [attr.aria-controls]="
+                      openActionMenuCategoryId() === ingredientCategory.id
+                        ? 'ingredient-category-actions-' + ingredientCategory.id
+                        : null
+                    "
+                    class="flex h-10 w-8 items-center justify-center rounded-full px-0 color-text-muted hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-800"
+                  >
+                    <i
+                      class="fa-solid fa-ellipsis-vertical"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                  @if (
+                    openActionMenuCategoryId() === ingredientCategory.id
+                  ) {
+                    <div
+                      [id]="
+                        'ingredient-category-actions-' + ingredientCategory.id
+                      "
+                      role="group"
+                      [attr.aria-label]="
+                        'Actions for ' + ingredientCategory.name
+                      "
+                      class="absolute right-0 top-full z-30 mt-1 min-w-36 rounded-lg surface-3 p-1 shadow-lg"
+                    >
+                      <button
+                        type="button"
+                        (click)="openUpdateModal($event, ingredientCategory)"
+                        class="flex w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-700"
+                      >
+                        <i
+                          class="fa-regular fa-pen-to-square"
+                          aria-hidden="true"
+                        ></i>
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="
+                          openDeleteModal($event, ingredientCategory.id)
+                        "
+                        class="flex w-full items-center gap-3 rounded px-3 py-2 text-left color-text-danger hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-700"
+                      >
+                        <i
+                          class="fa-regular fa-trash-can"
+                          aria-hidden="true"
+                        ></i>
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  }
                 </div>
               </div>
             }
@@ -63,5 +115,14 @@
         </app-stack>
       </app-section>
     </app-page-layout>
+
+    <div class="inset-md">
+      <app-button [fullWidth]="true" (clicked)="openAddModal($event)">
+        <app-inline gap="sm">
+          <i class="fa-solid fa-plus text-xl"></i>
+          <span>Add category</span>
+        </app-inline>
+      </app-button>
+    </div>
   </div>
 }

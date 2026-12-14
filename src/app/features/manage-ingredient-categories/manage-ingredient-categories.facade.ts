@@ -39,6 +39,12 @@ export class ManageIngredientCategoriesFacade {
    * Local derived state
    * ================================ */
   /** Public signals */
+  readonly ingredientCategoriesSorted = computed(() =>
+    [...this.dbIngredientCategories()].sort((first, second) =>
+      first.name.localeCompare(second.name),
+    ),
+  );
+
   readonly pageIsLoading = computed(() => {
     return (
       this.ingredientCategoriesLoading() ||
@@ -51,6 +57,27 @@ export class ManageIngredientCategoriesFacade {
   /* ================================
    * PUBLIC API
    * ================================ */
+  openAddModal(event: MouseEvent) {
+    event.stopPropagation();
+
+    this.modalService.open(
+      ModalInputComponent,
+      {
+        title: 'Enter new ingredient category',
+        btnConfirmText: 'Apply',
+        btnConfirmColor: 'primary',
+        existingItems: this.dbIngredientCategories(),
+      },
+      {
+        onConfirm: (ingredientCategoryName: string) => {
+          this.ingredientCategoryDomainFacade.saveRecipeCategory(
+            ingredientCategoryName,
+          );
+        },
+      },
+    );
+  }
+
   openUpdateModal(event: MouseEvent, ingredientCategory: any) {
     event.stopPropagation();
 

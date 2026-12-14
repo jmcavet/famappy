@@ -8,7 +8,7 @@
       ><div class="inset-md">
         <app-stack>
           <h1 class="text-headline font-roboto text-center">
-            Select Ingredient
+            {{ pageTitle() }}
           </h1>
           <div class="w-full relative">
             <i class="fa-solid fa-magnifying-glass fa-xl icon-search"></i>
@@ -31,6 +31,18 @@
               </button>
             }
           </div>
+          <app-button
+            [fullWidth]="true"
+            variant="outline"
+            color="secondary"
+            routerLink="/manage-ingredient-categories"
+          >
+            @if (ingredientCategoriesNames().length === 0) {
+              Add category
+            } @else {
+              Manage categories
+            }
+          </app-button>
           <div
             class="ingredient-category-list"
             role="group"
@@ -46,9 +58,7 @@
                 [selected]="
                   ingredientCategoryNameSelected() === ingredientCategoryName
                 "
-                (toggle)="
-                  selectIngredientCategoryName(ingredientCategoryName)
-                "
+                (toggle)="selectIngredientCategoryName(ingredientCategoryName)"
                 >{{ ingredientCategoryName }}</app-chip
               >
             }
@@ -59,32 +69,140 @@
     <app-page-layout>
       <app-section>
         <app-stack variant="default">
-          @for (
-            ingredient of ingredientsFiltered();
-            track ingredient.id;
-            let i = $index
-          ) {
-            <div
-              (click)="selectIngredient(ingredient.id)"
-              class="w-full rounded inset-inline-md surface-2 surface-interactive"
-            >
-              <app-row>
-                <span>{{ ingredient.name }}</span>
-                <span class="italic color-text-muted">
-                  {{ ingredient.categoryName }}
-                </span>
-              </app-row>
-            </div>
+          @for (ingredient of ingredientsFiltered(); track ingredient.id) {
+            @if (isSelectionMode()) {
+              <button
+                type="button"
+                (click)="selectIngredient(ingredient.id)"
+                class="w-full rounded inset-x-xs py-[3px] md:py-3 surface-2 surface-interactive text-left"
+              >
+                <app-row>
+                  <app-inline gap="sm" class="min-w-0 flex-1">
+                    @if (ingredient.isFavorite) {
+                      <i
+                        class="fa-solid fa-heart color-text-secondary"
+                        aria-hidden="true"
+                      ></i>
+                    } @else {
+                      <i
+                        class="fa-regular fa-heart color-text-subtle"
+                        aria-hidden="true"
+                      ></i>
+                    }
+                    <span class="sr-only">{{
+                      ingredient.isFavorite ? "Favorite" : "Not favorite"
+                    }}</span>
+                    <span class="min-w-0 break-words">{{
+                      ingredient.name
+                    }}</span>
+                  </app-inline>
+                  <app-inline gap="xs" class="shrink-0 color-text-muted">
+                    <span>{{ ingredient.measure }}</span>
+                    <span>{{ ingredient.unit }}</span>
+                  </app-inline>
+                </app-row>
+              </button>
+            } @else {
+              <div
+                class="grid grid-cols-[minmax(0,1fr)_auto] items-center rounded inset-x-xs py-[3px] md:py-3 surface-2"
+              >
+                <app-inline gap="xs" class="min-w-0">
+                  <app-inline gap="sm" class="min-w-0 flex-1">
+                    @if (ingredient.isFavorite) {
+                      <i
+                        class="fa-solid fa-heart color-text-secondary"
+                        aria-hidden="true"
+                      ></i>
+                    } @else {
+                      <i
+                        class="fa-regular fa-heart color-text-subtle"
+                        aria-hidden="true"
+                      ></i>
+                    }
+                    <span class="sr-only">{{
+                      ingredient.isFavorite ? "Favorite" : "Not favorite"
+                    }}</span>
+                    <span class="min-w-0 break-words">{{
+                      ingredient.name
+                    }}</span>
+                  </app-inline>
+                  <app-inline gap="xs" class="shrink-0 color-text-muted">
+                    <span>{{ ingredient.measure }}</span>
+                    <span>{{ ingredient.unit }}</span>
+                  </app-inline>
+                </app-inline>
+                <div class="relative shrink-0">
+                  <button
+                    type="button"
+                    (click)="toggleActionMenu($event, ingredient.id)"
+                    [attr.aria-label]="'Actions for ' + ingredient.name"
+                    [attr.aria-expanded]="
+                      openActionMenuIngredientId() === ingredient.id
+                    "
+                    [attr.aria-controls]="
+                      openActionMenuIngredientId() === ingredient.id
+                        ? 'ingredient-actions-' + ingredient.id
+                        : null
+                    "
+                    class="flex h-10 w-8 items-center justify-center rounded-full px-0 color-text-muted hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-800"
+                  >
+                    <i
+                      class="fa-solid fa-ellipsis-vertical"
+                      aria-hidden="true"
+                    ></i>
+                  </button>
+                  @if (openActionMenuIngredientId() === ingredient.id) {
+                    <div
+                      [id]="'ingredient-actions-' + ingredient.id"
+                      role="group"
+                      [attr.aria-label]="'Actions for ' + ingredient.name"
+                      class="absolute right-0 top-full z-30 mt-1 min-w-36 rounded-lg surface-3 p-1 shadow-lg"
+                    >
+                      <button
+                        type="button"
+                        (click)="openUpdateModal(ingredient)"
+                        class="flex w-full items-center gap-3 rounded px-3 py-2 text-left hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-700"
+                      >
+                        <i
+                          class="fa-regular fa-pen-to-square"
+                          aria-hidden="true"
+                        ></i>
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="openDeleteModal(ingredient)"
+                        class="flex w-full items-center gap-3 rounded px-3 py-2 text-left color-text-danger hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-neutral-700"
+                      >
+                        <i
+                          class="fa-regular fa-trash-can"
+                          aria-hidden="true"
+                        ></i>
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
           }
         </app-stack>
       </app-section>
     </app-page-layout>
 
     <div class="inset-md">
-      <app-button [fullWidth]="true" routerLink="/manage-ingredients">
+      <app-button
+        [fullWidth]="true"
+        [disabled]="!selectedIngredientCategory()"
+        (clicked)="openAddIngredientModal()"
+      >
         <app-inline>
-          <i class="fa-solid fa-plus text-xl"></i
-          ><span>Create new ingredient</span>
+          <i class="fa-solid fa-plus text-xl"></i>
+          @if (selectedIngredientCategory(); as category) {
+            <span>Add ingredient to {{ category.name }}</span>
+          } @else {
+            <span>Select a category first</span>
+          }
         </app-inline>
       </app-button>
     </div>

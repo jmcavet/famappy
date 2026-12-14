@@ -118,6 +118,8 @@ export class TabIngredientsFacade {
   // Preserve scroll position when returning from /ingredients
   navigateToIngredientsPage() {
     this.recipeService.updateProperty('selectedTabTitle', 'ingredients');
-    this.router.navigate(['/ingredients']);
+    this.router.navigate(['/ingredients'], {
+      queryParams: { mode: 'select' },
+    });
   }
 }

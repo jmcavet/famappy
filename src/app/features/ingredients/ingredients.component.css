@@ -1,7 +1,7 @@
 .ingredient-category-list {
   --category-chip-row-height: 2rem;
   --category-row-gap: 0.5rem;
-  --category-list-padding-y: 0.75rem;
+  --category-list-padding-y: 0.5rem;
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;

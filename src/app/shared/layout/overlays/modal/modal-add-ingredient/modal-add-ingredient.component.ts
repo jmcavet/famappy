@@ -80,13 +80,14 @@ export class ModalAddIngredientComponent {
   }
 
   onConfirm() {
-    if (this.invalidMessage || this.name().length === 0) return;
+    const name = this.name().trim();
+    const measure = this.measure();
 
-    // Pass the value provided by the user to the onConfirm method of the modal service config.
+    if (this.invalidMessage || name.length === 0 || measure === null) return;
 
     this.modalService.confirm({
-      name: this.name(),
-      measure: this.measure(),
+      name,
+      measure,
       unit: this.unit(),
       favorite: this.isFavorite(),
     });
