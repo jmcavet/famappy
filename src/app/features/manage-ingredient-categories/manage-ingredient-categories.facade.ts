@@ -51,6 +51,27 @@ export class ManageIngredientCategoriesFacade {
   /* ================================
    * PUBLIC API
    * ================================ */
+  openAddModal(event: MouseEvent) {
+    event.stopPropagation();
+
+    this.modalService.open(
+      ModalInputComponent,
+      {
+        title: 'Enter new ingredient category',
+        btnConfirmText: 'Apply',
+        btnConfirmColor: 'primary',
+        existingItems: this.dbIngredientCategories(),
+      },
+      {
+        onConfirm: (ingredientCategoryName: string) => {
+          this.ingredientCategoryDomainFacade.saveRecipeCategory(
+            ingredientCategoryName,
+          );
+        },
+      },
+    );
+  }
+
   openUpdateModal(event: MouseEvent, ingredientCategory: any) {
     event.stopPropagation();
 

@@ -31,6 +31,18 @@
               </button>
             }
           </div>
+          <app-button
+            [fullWidth]="true"
+            variant="outline"
+            color="secondary"
+            routerLink="/manage-ingredient-categories"
+          >
+            @if (ingredientCategoriesNames().length === 0) {
+              Add category
+            } @else {
+              Manage categories
+            }
+          </app-button>
           <div
             class="ingredient-category-list"
             role="group"

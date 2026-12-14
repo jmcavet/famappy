@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IngredientsFacade } from './ingredients.facade';
 import { ButtonComponent } from '../../shared/ui/button/button.component';
@@ -28,6 +28,7 @@ import { IngredientDocInBackend } from '../../models/ingredient.model';
   selector: 'app-ingredients',
   imports: [
     FormsModule,
+    RouterLink,
     ButtonComponent,
     ChipComponent,
     HeaderShellComponent,

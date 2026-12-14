@@ -63,5 +63,17 @@
         </app-stack>
       </app-section>
     </app-page-layout>
+
+    <div class="inset-md">
+      <app-button
+        [fullWidth]="true"
+        (clicked)="openAddModal($event)"
+      >
+        <app-inline gap="sm">
+          <i class="fa-solid fa-plus text-xl"></i>
+          <span>Add a new category</span>
+        </app-inline>
+      </app-button>
+    </div>
   </div>
 }

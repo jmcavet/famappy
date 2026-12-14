@@ -38,6 +38,10 @@ export class ManageIngredientCategoriesComponent {
   readonly dbIngredientCategories = this.facade.dbIngredientCategories;
   readonly pageIsLoading = this.facade.pageIsLoading;
 
+  openAddModal(event: MouseEvent) {
+    this.facade.openAddModal(event);
+  }
+
   openUpdateModal(event: MouseEvent, ingredientCategory: any) {
     this.facade.openUpdateModal(event, ingredientCategory);
   }
